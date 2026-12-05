@@ -1,46 +1,75 @@
 :root {
-  --c-deep-twilight: #03045E;
-  --c-french-blue:   #023E8A;
-  --c-bright-teal:   #0077B6;
-  --c-blue-green:    #0096C7;
-  --c-turquoise:     #00B4D8;
-  --c-sky-aqua:      #48CAE4;
-  --c-frosted-1:     #90E0EF;
-  --c-frosted-2:     #ADE8F4;
-  --c-light-cyan:    #CAF0F8;
+  --bg-canvas: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --border-primary: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --accent-indigo: #4F46E5;
+  --accent-soft: #EEF2FF;
 }
 
-html[lang="ar"] body { font-family: 'Cairo', sans-serif; }
-html[lang="en"] body { font-family: 'Inter', sans-serif; }
+html[lang="en"] body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html[lang="ar"] body {
+  font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
 
 body {
-  background: linear-gradient(160deg, #CAF0F8 0%, #ADE8F4 42%, #90E0EF 100%);
-  color: #03045E;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   min-height: 100vh;
 }
 
-.aqua-card {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  border: 1.5px solid #90E0EF;
-  box-shadow: 0 10px 28px -8px rgba(3, 4, 94, 0.14);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-.aqua-card:hover {
-  border-color: #00B4D8;
-  box-shadow: 0 14px 32px -8px rgba(2, 62, 138, 0.20);
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Custom Scrollbar in Aqua Palette */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: #CAF0F8; border-radius: 999px; }
-::-webkit-scrollbar-thumb { background: #0096C7; border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: #023E8A; }
+/* Elevation & Shadows */
+.shadow-card {
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.02);
+}
+
+.hover\:shadow-card-hover:hover,
+.shadow-card-hover {
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
+}
+
+/* Sticky Habit Column Shadow (LTR & RTL aware) */
+.sticky-col-shadow {
+  box-shadow: 4px 0 12px -4px rgba(15, 23, 42, 0.06);
+}
+
+html[dir="rtl"] .sticky-col-shadow {
+  box-shadow: -4px 0 12px -4px rgba(15, 23, 42, 0.06);
+}
+
+/* Subtle Executive Scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
 .habit-check-btn {
-  transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
-.habit-check-btn:active { transform: scale(0.84); }
+.habit-check-btn:active { transform: scale(0.86); }
 
-.dragging-row { opacity: 0.45; background-color: #CAF0F8 !important; }
-.drag-over-row { border-top: 3px solid #00B4D8 !important; }
+.dragging-row { opacity: 0.45; background-color: #EEF2FF !important; }
+.drag-over-row { border-top: 2px solid #4F46E5 !important; }
+
+/* Completed Tasks Slide-Over Drawer Inside Category Popup (LTR & RTL aware) */
+.completed-drawer {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+.completed-drawer.drawer-closed {
+  transform: translateX(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+html[dir="rtl"] .completed-drawer.drawer-closed {
+  transform: translateX(-100%);
+}
