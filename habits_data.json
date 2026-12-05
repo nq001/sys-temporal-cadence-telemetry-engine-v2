@@ -1,11 +1,12 @@
 {
   "meta": {
-    "version": 1,
+    "version": 2,
     "defaultYear": 2026,
     "defaultMonth": 12,
-    "language": "ar",
+    "cycleStartDate": "2026-12-06",
+    "language": "en",
     "selectedCategory": "all",
-    "updatedAt": "2026-12-05T07:30:00.000Z"
+    "updatedAt": "2026-12-05T10:30:00.000Z"
   },
   "categories": [
     {
@@ -16,32 +17,60 @@
     {
       "id": "cat_worship",
       "nameAr": "الروتين اليومي والعبادات",
-      "nameEn": "Daily Routine & Worship"
+      "nameEn": "Daily Routine & Worship",
+      "group": "basic",
+      "excludeFromAll": true
+    },
+    {
+      "id": "cat_programming_advice",
+      "nameAr": "منصة Programming Advice",
+      "nameEn": "Programming Advice",
+      "group": "basic",
+      "excludeFromAll": true
+    },
+    {
+      "id": "cat_freecodecamp",
+      "nameAr": "منصة freeCodeCamp",
+      "nameEn": "freeCodeCamp",
+      "group": "basic",
+      "excludeFromAll": true
+    },
+    {
+      "id": "cat_edx_python_ai",
+      "nameAr": "منصة EDX",
+      "nameEn": "EDX",
+      "group": "basic",
+      "excludeFromAll": true
     },
     {
       "id": "cat_projects",
       "nameAr": "المشروع النشط والتقنيات الأساسية",
-      "nameEn": "Active Project & Core Stack"
+      "nameEn": "Active Project & Core Stack",
+      "group": "sub"
     },
     {
       "id": "cat_architecture",
       "nameAr": "معمارية الباك إند وتصميم الأنظمة",
-      "nameEn": "Backend Architecture & System Design"
+      "nameEn": "Backend Architecture & System Design",
+      "group": "sub"
     },
     {
       "id": "cat_production",
       "nameAr": "موثوقية الإنتاج وإدارة الحوادث",
-      "nameEn": "Production Reliability & Incident Response"
+      "nameEn": "Production Reliability & Incident Response",
+      "group": "sub"
     },
     {
       "id": "cat_business",
       "nameAr": "الأعمال والمنتج والجودة والتحليلات",
-      "nameEn": "Business, Product, QA & Analytics"
+      "nameEn": "Business, Product, QA & Analytics",
+      "group": "sub"
     },
     {
       "id": "cat_learning",
       "nameAr": "نظام التعلم والإنجليزية والنمو المهني",
-      "nameEn": "Learning System, English & Career Growth"
+      "nameEn": "Learning System, English & Career Growth",
+      "group": "sub"
     }
   ],
   "habits": [
@@ -399,36 +428,6 @@
       "descriptionEn": "Execute a daily 4-skill English routine tailored to technical communication and interviews"
     },
     {
-      "id": "h_study_programming_advice",
-      "nameAr": "دراسة منصة Programming Advice",
-      "nameEn": "Platform Study — Programming Advice",
-      "categoryId": "cat_learning",
-      "target": 20,
-      "frequency": "daily",
-      "descriptionAr": "متابعة مسارات أساسيات الهندسة البرمجية وحل المشكلات على منصة Programming Advice",
-      "descriptionEn": "Follow structured engineering fundamentals and problem-solving tracks on Programming Advice"
-    },
-    {
-      "id": "h_study_freecodecamp",
-      "nameAr": "دراسة منصة freeCodeCamp",
-      "nameEn": "Platform Study — freeCodeCamp",
-      "categoryId": "cat_learning",
-      "target": 16,
-      "frequency": "custom",
-      "descriptionAr": "إكمال وحدات عملية مستهدفة في البرمجة والباك إند والويب على freeCodeCamp",
-      "descriptionEn": "Complete targeted hands-on coding and backend/web modules on freeCodeCamp"
-    },
-    {
-      "id": "h_study_edx_python_ai",
-      "nameAr": "دراسة منصة edX لبايثون والذكاء الاصطناعي",
-      "nameEn": "Platform Study — edX for Python & AI",
-      "categoryId": "cat_learning",
-      "target": 16,
-      "frequency": "custom",
-      "descriptionAr": "إكمال دورات بايثون والذكاء الاصطناعي على edX لتقوية أسس هندسة الذكاء الاصطناعي",
-      "descriptionEn": "Complete Python and AI coursework on edX to strengthen AI-engineering foundations"
-    },
-    {
       "id": "h_linkedin_market_research",
       "nameAr": "بحث سوق العمل ومتطلبات LinkedIn",
       "nameEn": "LinkedIn Market & Requirements Research",
@@ -439,5 +438,11 @@
       "descriptionEn": "Search LinkedIn job postings to track the exact skills, stacks, and requirements companies are hiring for"
     }
   ],
+  "recommended": {
+    "date": "",
+    "count": 10,
+    "activeTaskIds": [],
+    "taskIds": []
+  },
   "records": {}
 }

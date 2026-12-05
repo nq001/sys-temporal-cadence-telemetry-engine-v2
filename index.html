@@ -1,85 +1,119 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم تتبع العادات الشهرية | Habit Tracker Dashboard</title>
+  <title>Monthly Habit Tracker Dashboard | لوحة تحكم تتبع العادات الشهرية</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body class="antialiased pb-12 selection:bg-[#00B4D8]/30 selection:text-[#03045E]">
+<body class="bg-[#F8FAFC] text-slate-900 antialiased pb-14 selection:bg-indigo-100 selection:text-indigo-900">
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ROW 1: Top Command Bar (Single Horizontal Bar) -->
-  <header class="sticky top-0 z-30 bg-[#03045E] text-white border-b-2 border-[#00B4D8] shadow-xl px-4 sm:px-6 py-3">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-      
-      <!-- Brand / Title -->
+  <!-- ROW 1: Sticky Executive Top Header Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+
+      <!-- Left Brand Block -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00B4D8] to-[#0077B6] border border-[#90E0EF] flex items-center justify-center shadow-md shrink-0">
-          <svg class="w-5 h-5 text-[#03045E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-card">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
         </div>
         <div>
-          <h1 id="app-title" class="text-base sm:text-xl font-extrabold tracking-tight text-white">لوحة تحكم تتبع العادات الشهرية</h1>
-          <p id="app-subtitle" class="text-[11px] text-[#90E0EF]">متابعة الأداء الشهري والأسبوعي واليومي بدقة</p>
+          <h1 id="app-title" class="text-base font-semibold tracking-tight text-slate-900 leading-tight">Monthly Habit Tracker Dashboard</h1>
+          <p id="app-subtitle" class="text-xs text-slate-500 mt-0.5">Track monthly, weekly &amp; daily consistency with precision</p>
         </div>
       </div>
 
-      <!-- Controls Cluster: Year, Month, Language Switcher, Focus Mode, JSON Sync -->
+      <!-- Right Controls Cluster -->
       <div class="flex flex-wrap items-center gap-2">
-        
-        <!-- Year & Month Selector -->
-        <div class="flex items-center gap-2 bg-[#023E8A] border border-[#0096C7] rounded-xl px-3 py-1.5">
-          <label for="year-select" id="lbl-year" class="text-xs font-bold text-[#ADE8F4]">السنة:</label>
-          <select id="year-select" class="bg-[#03045E] border border-[#00B4D8] rounded-lg px-2 py-1 text-xs font-extrabold text-[#CAF0F8] focus:outline-none cursor-pointer">
+
+        <!-- 1. Grouped Date Pill (Year, Month, Days Badge) -->
+        <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200/90 rounded-lg p-1">
+          <label for="year-select" id="year-label-wrap" title="Year" class="inline-flex items-center ps-1 text-slate-400 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span id="lbl-year" class="sr-only">Year:</span>
+          </label>
+          <select id="year-select" aria-label="Year" class="bg-white border border-slate-200/80 rounded-md px-2 py-1 text-xs font-medium text-slate-800 tabular-nums focus:outline-none focus:border-indigo-500 cursor-pointer">
             <option value="2025">2025</option>
             <option value="2026" selected>2026</option>
             <option value="2027">2027</option>
             <option value="2028">2028</option>
           </select>
 
-          <span class="h-4 w-px bg-[#0096C7]"></span>
+          <span class="h-4 w-px bg-slate-200"></span>
 
-          <label for="month-select" id="lbl-month" class="text-xs font-bold text-[#ADE8F4]">الشهر:</label>
-          <select id="month-select" class="bg-[#03045E] border border-[#00B4D8] rounded-lg px-2 py-1 text-xs font-extrabold text-[#48CAE4] focus:outline-none cursor-pointer"></select>
+          <label for="month-select" id="month-label-wrap" title="Month" class="inline-flex items-center text-slate-400 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+            <span id="lbl-month" class="sr-only">Month:</span>
+          </label>
+          <select id="month-select" aria-label="Month" class="bg-white border border-slate-200/80 rounded-md px-2 py-1 text-xs font-medium text-slate-800 tabular-nums focus:outline-none focus:border-indigo-500 cursor-pointer"></select>
 
-          <span id="days-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#0077B6] text-white">31</span>
+          <span id="days-badge" title="31 days" class="inline-flex items-center justify-center text-[11px] font-semibold tabular-nums px-2 py-1 rounded-md bg-white border border-slate-200/80 text-slate-600">31</span>
         </div>
 
-        <!-- Bilingual Toggle Button (عربي / EN) -->
-        <button id="lang-toggle-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-[#00B4D8] to-[#48CAE4] hover:from-[#48CAE4] hover:to-[#90E0EF] text-[#03045E] font-extrabold text-xs shadow-md transition cursor-pointer">
-          <span>🌐</span>
-          <span id="lang-toggle-label">English</span>
-        </button>
+        <!-- 2. Focus Mode & Language Controls -->
+        <div class="flex items-center gap-1 bg-white border border-slate-200/90 rounded-lg p-1">
+          <button id="focus-mode-btn" title="Focus Mode" aria-label="Focus Mode" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer">
+            <svg id="icon-focus-enter" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <svg id="icon-focus-exit" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+            </svg>
+            <span id="focus-mode-label" class="sr-only">Focus Mode</span>
+          </button>
 
-        <!-- Focus Mode Toggle -->
-        <button id="focus-mode-btn" class="px-3 py-2 rounded-xl bg-[#023E8A] hover:bg-[#0077B6] border border-[#48CAE4]/60 text-[#CAF0F8] text-xs font-bold transition cursor-pointer">
-          👁️ <span id="focus-mode-label">وضع التركيز</span>
-        </button>
+          <button id="lang-toggle-btn" title="عربي" aria-label="عربي" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 100-18 9 9 0 000 18zM3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18" />
+            </svg>
+            <span id="lang-toggle-label" class="sr-only">عربي</span>
+          </button>
+        </div>
 
-        <!-- JSON Sync Status & Actions -->
-        <div class="flex items-center gap-1.5 bg-[#023E8A] border border-[#0096C7] rounded-xl px-2.5 py-1.5">
-          <span id="json-sync-dot" class="w-2.5 h-2.5 rounded-full bg-[#48CAE4]"></span>
-          <span id="json-sync-status" class="text-[11px] font-bold text-[#CAF0F8] hidden xl:inline">habits_data.json</span>
-          <button id="reload-json-btn" class="px-2 py-1 rounded-lg bg-[#03045E] hover:bg-[#0077B6] border border-[#48CAE4]/50 text-[#CAF0F8] text-[11px] font-bold transition cursor-pointer" title="Reload habits_data.json">
-            🔄
+        <!-- 3. JSON Utility Action Group -->
+        <div class="flex items-center gap-1 bg-white border border-slate-200/90 rounded-lg p-1">
+          <span id="json-sync-indicator" title="habits_data.json" class="inline-flex items-center gap-1.5 px-1.5 text-slate-500">
+            <span id="json-sync-dot" class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+            </svg>
+            <span id="json-sync-status" class="sr-only">habits_data.json</span>
+          </span>
+          <span class="h-4 w-px bg-slate-200"></span>
+          <button id="reload-json-btn" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer" title="Reload habits_data.json" aria-label="Reload habits_data.json">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
           </button>
-          <button id="link-json-btn" class="px-2 py-1 rounded-lg bg-[#0077B6] hover:bg-[#0096C7] text-white text-[11px] font-bold transition cursor-pointer" title="Link & save habits_data.json">
-            + JSON
+          <button id="link-json-btn" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition cursor-pointer" title="Link &amp; save habits_data.json" aria-label="Link &amp; save habits_data.json">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+            </svg>
           </button>
-          <button id="open-json-btn" class="px-2 py-1 rounded-lg bg-[#0096C7] hover:bg-[#00B4D8] text-[#03045E] text-[11px] font-extrabold transition cursor-pointer" title="Open habits_data.json">
-            📂
+          <button id="open-json-btn" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer" title="Open habits_data.json" aria-label="Open habits_data.json">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" />
+            </svg>
           </button>
-          <button id="view-json-btn" class="px-2 py-1 rounded-lg bg-[#03045E] hover:bg-[#0077B6] border border-[#48CAE4]/50 text-[#90E0EF] text-[11px] font-bold transition cursor-pointer" title="Inspect JSON">
-            { }
+          <button id="view-json-btn" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer" title="Inspect JSON" aria-label="Inspect JSON">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
           </button>
           <input type="file" id="fallback-json-input" accept=".json,application/json" class="hidden" />
         </div>
@@ -89,286 +123,313 @@
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 pt-5 space-y-5">
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
 
     <!-- JSON Source Banner (Shown only if ./habits_data.json cannot be fetched, e.g. file://) -->
-    <div id="json-load-banner" class="hidden aqua-card rounded-2xl px-4 py-3 border-2 border-[#0077B6] bg-[#03045E] text-[#CAF0F8] flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 text-xs font-bold">
-        <span>📄</span>
-        <span id="json-banner-text">تعذر تحميل habits_data.json تلقائياً (قد يكون الملف مفتوحاً عبر file://). اختر habits_data.json للربط المباشر أو شغّل المشروع عبر خادم HTTP / GitHub Pages.</span>
+    <div id="json-load-banner" class="hidden bg-indigo-50/80 border border-indigo-200 rounded-xl px-4 py-3 text-indigo-950 flex flex-wrap items-center justify-between gap-3 shadow-card">
+      <div class="flex items-center gap-2.5 text-xs font-medium">
+        <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span id="json-banner-text">Could not auto-load habits_data.json (likely opened via file://). Click Open to link habits_data.json directly, or serve over HTTP / GitHub Pages.</span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="banner-open-json-btn" type="button" class="px-3 py-1.5 rounded-xl bg-[#00B4D8] hover:bg-[#48CAE4] text-[#03045E] text-xs font-extrabold transition cursor-pointer">
-          📂 <span id="lbl-banner-open">فتح habits_data.json</span>
+        <button id="banner-open-json-btn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition cursor-pointer">
+          <span id="lbl-banner-open">Open habits_data.json</span>
         </button>
-        <button id="banner-dismiss-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#023E8A] hover:bg-[#0077B6] text-[#CAF0F8] text-xs font-bold transition cursor-pointer">✕</button>
+        <button id="banner-dismiss-btn" type="button" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-indigo-600 hover:bg-indigo-100 text-xs font-semibold transition cursor-pointer">✕</button>
       </div>
     </div>
 
-    <!-- ROW 2: Category Filter Strip (Horizontal Pill Bar) -->
-    <section class="aqua-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2" id="category-pills-container">
-        <!-- Category pills injected dynamically -->
+    <!-- Focus Mode Status Banner (Shown only when Focus Mode is active) -->
+    <div id="focus-mode-banner" class="hidden bg-indigo-50 border border-indigo-200/90 rounded-xl px-4 py-2.5 text-indigo-900 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs font-medium">
+        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+        <span id="focus-banner-text">Focus Mode active — analytics hidden so you can concentrate on your daily habits.</span>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="open-add-cat-btn" class="px-3 py-1.5 rounded-xl bg-[#023E8A] hover:bg-[#03045E] text-white text-xs font-bold transition cursor-pointer">
-          + <span id="lbl-add-cat">تصنيف جديد</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Inline Add Category Drawer (Hidden by default) -->
-    <div id="add-category-drawer" class="hidden aqua-card rounded-2xl p-4 border-2 border-[#00B4D8]">
-      <form id="add-category-form" class="flex flex-wrap items-end gap-3">
-        <div class="flex-1 min-w-[200px]">
-          <label id="lbl-cat-ar" class="block text-xs font-extrabold text-[#03045E] mb-1">اسم التصنيف (عربي)</label>
-          <input type="text" id="new-cat-ar" required placeholder="مثال: مالية، قراءة..." class="w-full px-3 py-2 rounded-xl bg-[#CAF0F8]/50 border border-[#0096C7] text-xs font-bold text-[#03045E] focus:outline-none focus:border-[#03045E]" />
-        </div>
-        <div class="flex-1 min-w-[200px]">
-          <label id="lbl-cat-en" class="block text-xs font-extrabold text-[#03045E] mb-1">Category Name (English)</label>
-          <input type="text" id="new-cat-en" required placeholder="e.g. Finance, Reading..." class="w-full px-3 py-2 rounded-xl bg-[#CAF0F8]/50 border border-[#0096C7] text-xs font-bold text-[#03045E] focus:outline-none focus:border-[#03045E]" />
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="submit" id="btn-save-cat" class="px-4 py-2 rounded-xl bg-[#0077B6] hover:bg-[#023E8A] text-white text-xs font-extrabold cursor-pointer">حفظ التصنيف</button>
-          <button type="button" id="cancel-add-cat-btn" class="px-3 py-2 rounded-xl bg-[#ADE8F4] hover:bg-[#90E0EF] text-[#03045E] text-xs font-bold cursor-pointer">✕</button>
-        </div>
-      </form>
+      <button id="exit-focus-banner-btn" type="button" class="px-2.5 py-1 rounded-md bg-white hover:bg-indigo-100/70 border border-indigo-200 text-indigo-700 text-xs font-semibold transition cursor-pointer">
+        <span id="lbl-exit-focus">Show Analytics</span>
+      </button>
     </div>
 
     <!-- ANALYTICS SECTION (Hidden when Focus Mode is active) -->
-    <div id="analytics-section" class="space-y-5">
+    <div id="analytics-section" class="space-y-6">
 
-      <!-- ROW 3: KPI Summary Strip (4 Cards Side-by-Side) -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- KPI 1: Monthly Completion % (#03045E & #00B4D8) -->
-        <div class="rounded-2xl p-4 bg-[#03045E] text-white border-2 border-[#00B4D8] shadow-lg flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span id="kpi1-title" class="text-xs font-bold text-[#90E0EF]">نسبة الالتزام الشهرية</span>
-            <span id="kpi1-mom-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-[#00B4D8] text-[#03045E]">+0%</span>
+      <!-- B. Top 4 KPI Summary Cards -->
+      <section id="kpiSummarySection" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Monthly Adherence -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card hover:shadow-card-hover transition-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span id="kpi1-title" class="text-xs font-medium text-slate-500">Monthly Adherence</span>
+            <span id="kpi1-mom-badge" class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80">+0% MoM</span>
           </div>
-          <div class="my-2">
-            <div id="kpi1-val" class="text-3xl font-extrabold text-white">0%</div>
-            <div class="w-full h-2 bg-[#023E8A] rounded-full overflow-hidden mt-2">
-              <div id="kpi1-bar" class="h-full bg-gradient-to-r from-[#00B4D8] to-[#90E0EF] transition-all duration-500" style="width: 0%"></div>
+          <div class="mt-3">
+            <div id="kpi1-val" class="text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">0%</div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-3">
+              <div id="kpi1-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
         </div>
 
-        <!-- KPI 2: Completed Tasks (#023E8A & #48CAE4) -->
-        <div class="rounded-2xl p-4 bg-[#023E8A] text-white border-2 border-[#48CAE4] shadow-lg flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span id="kpi2-title" class="text-xs font-bold text-[#ADE8F4]">المهام المكتملة</span>
-            <span class="w-7 h-7 rounded-lg bg-[#48CAE4] text-[#03045E] flex items-center justify-center font-extrabold text-xs">✓</span>
+        <!-- KPI 2: Completed Tasks -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card hover:shadow-card-hover transition-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span id="kpi2-title" class="text-xs font-medium text-slate-500">Completed Tasks</span>
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
           </div>
-          <div class="my-2">
-            <div id="kpi2-val" class="text-3xl font-extrabold text-[#CAF0F8]">0</div>
-            <p id="kpi2-sub" class="text-xs text-[#90E0EF] mt-1">من أصل 0 مهمة مستهدفة</p>
-          </div>
-        </div>
-
-        <!-- KPI 3: Incomplete Tasks (#0077B6 & #90E0EF) -->
-        <div class="rounded-2xl p-4 bg-[#0077B6] text-white border-2 border-[#90E0EF] shadow-lg flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span id="kpi3-title" class="text-xs font-bold text-[#CAF0F8]">المهام غير المكتملة</span>
-            <span class="w-7 h-7 rounded-lg bg-[#90E0EF] text-[#03045E] flex items-center justify-center font-extrabold text-xs">⏳</span>
-          </div>
-          <div class="my-2">
-            <div id="kpi3-val" class="text-3xl font-extrabold text-white">0</div>
-            <p id="kpi3-sub" class="text-xs text-[#ADE8F4] mt-1">0% متبقي للإنجاز</p>
+          <div class="mt-3">
+            <div id="kpi2-val" class="text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">0</div>
+            <p id="kpi2-sub" class="text-xs text-slate-500 mt-1.5 tabular-nums">out of 0 target check-ins</p>
           </div>
         </div>
 
-        <!-- KPI 4: Active Habits & Best Streak (#0096C7 & #ADE8F4) -->
-        <div class="rounded-2xl p-4 bg-[#0096C7] text-white border-2 border-[#ADE8F4] shadow-lg flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span id="kpi4-title" class="text-xs font-bold text-[#CAF0F8]">العادات النشطة وأطول سلسلة</span>
-            <span class="w-7 h-7 rounded-lg bg-[#CAF0F8] text-[#03045E] flex items-center justify-center font-extrabold text-xs">🔥</span>
+        <!-- KPI 3: Incomplete Tasks -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card hover:shadow-card-hover transition-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span id="kpi3-title" class="text-xs font-medium text-slate-500">Incomplete Tasks</span>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 border border-slate-200/80 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
           </div>
-          <div class="my-2 flex items-baseline justify-between">
+          <div class="mt-3">
+            <div id="kpi3-val" class="text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">0</div>
+            <p id="kpi3-sub" class="text-xs text-slate-500 mt-1.5 tabular-nums">0% remaining to complete</p>
+          </div>
+        </div>
+
+        <!-- KPI 4: Active Habits & Best Streak -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card hover:shadow-card-hover transition-shadow flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span id="kpi4-title" class="text-xs font-medium text-slate-500">Active Habits &amp; Best Streak</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 border border-amber-200/80 flex items-center justify-center text-xs shrink-0">🔥</span>
+          </div>
+          <div class="mt-3 flex items-baseline justify-between gap-3">
             <div>
-              <div id="kpi4-val" class="text-3xl font-extrabold text-white">0</div>
-              <p id="kpi4-sub" class="text-xs text-[#CAF0F8] mt-1">عادة نشطة</p>
+              <div id="kpi4-val" class="text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">0</div>
+              <p id="kpi4-sub" class="text-xs text-slate-500 mt-1.5">active habits</p>
             </div>
             <div class="text-end">
-              <div id="kpi4-streak" class="text-xl font-extrabold text-[#CAF0F8]">0 🔥</div>
-              <p id="kpi4-streak-lbl" class="text-[11px] text-[#ADE8F4]">أطول سلسلة</p>
+              <div id="kpi4-streak" class="text-lg font-semibold text-amber-600 tabular-nums">0 🔥</div>
+              <p id="kpi4-streak-lbl" class="text-[11px] text-slate-400">best streak</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ROW 4: Weekly Breakdown Strip (5 Week Cards Side-by-Side) -->
-      <section class="aqua-card rounded-2xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 id="sec-weeks-title" class="text-sm font-extrabold text-[#03045E]">توضيح الأسابيع وتوزيع الإنجاز الأسبوعي</h2>
-          <span id="sec-weeks-sub" class="text-xs font-bold text-[#0077B6]">5 أسابيع في الشهر</span>
+      <!-- C. Weekly Breakdown & Consistency Distribution -->
+      <section id="weeklyBreakdownSection" class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h2 id="sec-weeks-title" class="text-sm font-semibold text-slate-900">Weekly Breakdown &amp; Consistency Distribution</h2>
+          <span id="sec-weeks-sub" class="text-xs font-medium text-slate-500 tabular-nums">5 weeks in month</span>
         </div>
-        <div id="weeks-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-          <!-- 5 Week Cards generated dynamically using #03045E, #023E8A, #0077B6, #0096C7, #00B4D8 -->
+        <div id="weeks-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- 5 Week Cards injected dynamically -->
         </div>
       </section>
 
-      <!-- ROW 5: Monthly Progress Charts (2 Charts Side-by-Side: 1fr + 1.4fr) -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Chart 1: Monthly Progress Doughnut Chart (Completed vs Incomplete) -->
-        <div class="lg:col-span-5 aqua-card rounded-2xl p-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-2">
+      <!-- D. 6 Analytics Cards (2-Column Grid) -->
+      <section id="analyticsChartsSection" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- Card 1: Monthly Progress Donut -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card hover:shadow-card-hover transition-shadow flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-3">
             <div>
-              <h2 id="chart1-title" class="text-sm sm:text-base font-extrabold text-[#03045E]">1. التقدم الشهري (مكتمل / غير مكتمل)</h2>
-              <p id="chart1-sub" class="text-xs text-[#023E8A]">النسبة الإجمالية للمنجز مقابل المتبقي</p>
+              <h2 id="chart1-title" class="text-sm font-semibold text-slate-900">1. Monthly Progress (Completed vs Incomplete)</h2>
+              <p id="chart1-sub" class="text-xs text-slate-500 mt-0.5">Overall completion ratio across the month</p>
             </div>
-            <span id="chart1-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#0077B6] text-white">0%</span>
+            <span id="chart1-badge" class="text-xs font-semibold tabular-nums px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 shrink-0">0%</span>
           </div>
           <div class="h-56 w-full relative flex items-center justify-center">
             <canvas id="monthlyDonutChart"></canvas>
-          </div>
-          <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-[#90E0EF] text-center">
-            <div class="rounded-xl bg-[#0077B6]/10 border border-[#0077B6]/30 py-2">
-              <div id="lbl-c1-done" class="text-[11px] font-bold text-[#023E8A]">مكتمل</div>
-              <div id="val-c1-done" class="text-sm font-extrabold text-[#0077B6]">0</div>
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span id="donut-center-pct" class="text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">0%</span>
             </div>
-            <div class="rounded-xl bg-[#ADE8F4]/50 border border-[#48CAE4] py-2">
-              <div id="lbl-c1-undone" class="text-[11px] font-bold text-[#023E8A]">غير مكتمل</div>
-              <div id="val-c1-undone" class="text-sm font-extrabold text-[#03045E]">0</div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100 text-center">
+            <div class="rounded-lg bg-slate-50/90 border border-slate-200/80 p-3">
+              <div id="lbl-c1-done" class="text-[11px] font-medium text-slate-500">Completed</div>
+              <div id="val-c1-done" class="text-base font-semibold text-indigo-600 tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="rounded-lg bg-slate-50/90 border border-slate-200/80 p-3">
+              <div id="lbl-c1-undone" class="text-[11px] font-medium text-slate-500">Incomplete</div>
+              <div id="val-c1-undone" class="text-base font-semibold text-slate-900 tabular-nums mt-0.5">0</div>
             </div>
           </div>
         </div>
 
-        <!-- Chart 2: Weekly Monthly Progress Grouped Bar Chart (Completed vs Incomplete per Week) -->
-        <div class="lg:col-span-7 aqua-card rounded-2xl p-5 flex flex-col justify-between">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <!-- Card 2: Weekly Monthly Progress -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card hover:shadow-card-hover transition-shadow flex flex-col justify-between">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
-              <h2 id="chart2-title" class="text-sm sm:text-base font-extrabold text-[#03045E]">2. التقدم الشهري حسب الأسابيع (مكتمل / غير مكتمل)</h2>
-              <p id="chart2-sub" class="text-xs text-[#023E8A]">مقارنة المهام المكتملة وغير المكتملة في كل أسبوع</p>
+              <h2 id="chart2-title" class="text-sm font-semibold text-slate-900">2. Weekly Monthly Progress</h2>
+              <p id="chart2-sub" class="text-xs text-slate-500 mt-0.5">Completed vs incomplete tasks per week</p>
             </div>
-            <div class="flex items-center gap-3 text-xs font-extrabold">
-              <span class="flex items-center gap-1.5 text-[#023E8A]"><span class="w-3 h-3 rounded-sm bg-[#023E8A]"></span><span id="leg-c2-done">مكتمل</span></span>
-              <span class="flex items-center gap-1.5 text-[#0096C7]"><span class="w-3 h-3 rounded-sm bg-[#48CAE4]"></span><span id="leg-c2-undone">غير مكتمل</span></span>
+            <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span><span id="leg-c2-done">Completed</span></span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200"></span><span id="leg-c2-undone">Incomplete</span></span>
             </div>
           </div>
           <div class="h-64 w-full relative">
             <canvas id="monthlyWeeksBarChart"></canvas>
           </div>
         </div>
-      </section>
 
-      <!-- ROW 6: Daily Progress & Day-of-Week Insights (2 Charts Side-by-Side: 1.6fr + 1fr) -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Chart 3: Daily Progress Bar/Area Chart -->
-        <div class="lg:col-span-7 aqua-card rounded-2xl p-5 flex flex-col justify-between">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <!-- Card 3: Daily Progress Across Month -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card hover:shadow-card-hover transition-shadow flex flex-col justify-between">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
-              <h2 id="chart3-title" class="text-sm sm:text-base font-extrabold text-[#03045E]">3. التقدم اليومي خلال الشهر</h2>
-              <p id="chart3-sub" class="text-xs text-[#023E8A]">نسبة وعدد العادات المنجزة في كل يوم</p>
+              <h2 id="chart3-title" class="text-sm font-semibold text-slate-900">3. Daily Progress Across Month</h2>
+              <p id="chart3-sub" class="text-xs text-slate-500 mt-0.5">Daily completion rate and task count</p>
             </div>
-            <span id="best-day-badge" class="text-xs font-extrabold px-3 py-1 rounded-xl bg-[#00B4D8]/25 text-[#03045E] border border-[#00B4D8]">--</span>
+            <span id="best-day-badge" class="text-xs font-semibold tabular-nums px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80">--</span>
           </div>
           <div class="h-64 w-full relative">
             <canvas id="dailyProgressChart"></canvas>
           </div>
         </div>
 
-        <!-- Chart 4: Day-of-Week Consistency Chart (Sun–Sat) -->
-        <div class="lg:col-span-5 aqua-card rounded-2xl p-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-2">
+        <!-- Card 4: Day-of-Week Insights (Sun–Sat) -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card hover:shadow-card-hover transition-shadow flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-3">
             <div>
-              <h2 id="chart4-title" class="text-sm sm:text-base font-extrabold text-[#03045E]">4. تحليل أيام الأسبوع (الأحد – السبت)</h2>
-              <p id="chart4-sub" class="text-xs text-[#023E8A]">متوسط الالتزام في كل يوم من أيام الأسبوع</p>
+              <h2 id="chart4-title" class="text-sm font-semibold text-slate-900">4. Day-of-Week Insights (Sun – Sat)</h2>
+              <p id="chart4-sub" class="text-xs text-slate-500 mt-0.5">Average adherence per day of the week</p>
             </div>
-            <span id="best-weekday-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#0096C7] text-white">--</span>
+            <span id="best-weekday-badge" class="text-xs font-semibold tabular-nums px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 shrink-0">--</span>
           </div>
           <div class="h-64 w-full relative">
             <canvas id="weekdayRadarChart"></canvas>
           </div>
         </div>
-      </section>
 
-      <!-- ROW 7: Most Applied Habits Leaderboard + Completed/Incomplete Stacked Chart (2 Panels Side-by-Side) -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Panel A: Most Applied Habits Leaderboard -->
-        <div class="lg:col-span-5 aqua-card rounded-2xl p-5 flex flex-col justify-between">
+        <!-- Card 5: Most Applied Habits Leaderboard -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card hover:shadow-card-hover transition-shadow flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-start justify-between gap-2 mb-4">
               <div>
-                <h2 id="panel-top-title" class="text-sm sm:text-base font-extrabold text-[#03045E]">5. العادات الأكثر تطبيقاً</h2>
-                <p id="panel-top-sub" class="text-xs text-[#023E8A]">ترتيب العادات حسب تحقيق الهدف الشهري</p>
+                <h2 id="panel-top-title" class="text-sm font-semibold text-slate-900">5. Most Applied Habits</h2>
+                <p id="panel-top-sub" class="text-xs text-slate-500 mt-0.5">Ranked by monthly target attainment</p>
               </div>
-              <span id="panel-top-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#03045E] text-[#CAF0F8]">الأعلى التزاماً</span>
+              <span id="panel-top-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80 shrink-0">Top Consistency</span>
             </div>
-            <div id="top-habits-list" class="space-y-2.5 max-h-[300px] overflow-y-auto pe-1">
+            <div id="top-habits-list" class="space-y-2 max-h-[300px] overflow-y-auto pe-1">
               <!-- Leaderboard items injected here -->
             </div>
           </div>
         </div>
 
-        <!-- Panel B: Horizontal Stacked Bar Chart (Completed vs Incomplete per Habit) -->
-        <div class="lg:col-span-7 aqua-card rounded-2xl p-5 flex flex-col justify-between">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <!-- Card 6: Habit Breakdown Horizontal Stacked Bar -->
+        <div class="bg-white rounded-xl border border-slate-200/90 p-5 shadow-card hover:shadow-card-hover transition-shadow flex flex-col justify-between">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
             <div>
-              <h2 id="chart5-title" class="text-sm sm:text-base font-extrabold text-[#03045E]">6. تقدم كل عادة: مكتمل مقابل غير مكتمل</h2>
-              <p id="chart5-sub" class="text-xs text-[#023E8A]">مقارنة الأيام المكتملة وغير المكتملة لكل عادة</p>
+              <h2 id="chart5-title" class="text-sm font-semibold text-slate-900">6. Habit Breakdown: Completed vs Incomplete</h2>
+              <p id="chart5-sub" class="text-xs text-slate-500 mt-0.5">Completed vs remaining days for each habit</p>
             </div>
-            <div class="flex items-center gap-3 text-xs font-extrabold">
-              <span class="flex items-center gap-1.5 text-[#03045E]"><span class="w-3 h-3 rounded-sm bg-[#03045E]"></span><span id="leg-c5-done">مكتمل</span></span>
-              <span class="flex items-center gap-1.5 text-[#0077B6]"><span class="w-3 h-3 rounded-sm bg-[#90E0EF]"></span><span id="leg-c5-undone">غير مكتمل</span></span>
+            <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span><span id="leg-c5-done">Completed</span></span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200"></span><span id="leg-c5-undone">Incomplete</span></span>
             </div>
           </div>
           <div class="h-72 w-full relative">
             <canvas id="habitsStackedChart"></canvas>
           </div>
         </div>
+
       </section>
 
     </div>
 
-    <!-- ROW 8: Full-Width Interactive Daily Habits Matrix Table -->
-    <section class="aqua-card rounded-2xl p-5 space-y-4">
-      
-      <!-- Table Header & Quick Actions -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#90E0EF]">
-        <div>
-          <h2 id="table-sec-title" class="text-base sm:text-lg font-extrabold text-[#03045E]">جدول العادات اليومية وتقسيم الأسابيع</h2>
-          <p id="table-sec-sub" class="text-xs text-[#023E8A]">انقر على اسم العادة أو الهدف للتعديل المباشر، أو اسحب الصف (⋮⋮) لإعادة الترتيب</p>
+    <!-- E. Category Filter Bar (Directly Above Daily Habits Matrix) -->
+    <section class="bg-white rounded-xl border border-slate-200/90 p-4 sm:p-5 shadow-card space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" id="category-pills-container">
+          <!-- Category pills injected dynamically -->
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="complete-today-btn" class="px-3.5 py-2 rounded-xl bg-[#00B4D8] hover:bg-[#0096C7] text-[#03045E] hover:text-white font-extrabold text-xs shadow-sm transition cursor-pointer">
-            ✓ <span id="lbl-complete-today">إنجاز عادات اليوم</span>
-          </button>
-          <button id="toggle-add-habit-btn" class="px-4 py-2 rounded-xl bg-[#03045E] hover:bg-[#023E8A] text-[#CAF0F8] font-extrabold text-xs shadow-md transition cursor-pointer">
-            + <span id="lbl-add-habit">إضافة عادة يومية</span>
+        <div class="flex items-center gap-2">
+          <button id="open-add-cat-btn" type="button" title="Add Basic Category" aria-label="Add Basic Category" class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200/90 text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span id="lbl-add-cat" class="sr-only">Add Basic Category</span>
           </button>
         </div>
       </div>
 
-      <!-- Add New Habit Form Drawer -->
-      <div id="add-habit-panel" class="hidden rounded-2xl bg-[#CAF0F8]/70 border-2 border-[#00B4D8] p-4">
-        <form id="add-habit-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div class="sm:col-span-5">
-            <label id="lbl-new-h-name" class="block text-xs font-extrabold text-[#03045E] mb-1">اسم العادة اليومية</label>
-            <input type="text" id="new-habit-name" required placeholder="مثال: قراءة 20 صفحة، مشي 30 دقيقة..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#0096C7] text-xs font-bold text-[#03045E] focus:outline-none focus:border-[#03045E]" />
+      <!-- Inline Add Category Drawer (Hidden by default) -->
+      <div id="add-category-drawer" class="hidden pt-3 border-t border-slate-100">
+        <form id="add-category-form" class="flex flex-wrap items-end gap-3">
+          <div class="flex-1 min-w-[200px]">
+            <label id="lbl-cat-ar" class="block text-xs font-medium text-slate-600 mb-1">Category Name (Arabic)</label>
+            <input type="text" id="new-cat-ar" required placeholder="مثال: مالية، قراءة..." class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500" />
           </div>
-          <div class="sm:col-span-3">
-            <label id="lbl-new-h-cat" class="block text-xs font-extrabold text-[#03045E] mb-1">التصنيف</label>
-            <select id="new-habit-category" class="w-full px-3 py-2 rounded-xl bg-white border border-[#0096C7] text-xs font-bold text-[#03045E] focus:outline-none"></select>
+          <div class="flex-1 min-w-[200px]">
+            <label id="lbl-cat-en" class="block text-xs font-medium text-slate-600 mb-1">Category Name (English)</label>
+            <input type="text" id="new-cat-en" required placeholder="e.g. Finance, Reading..." class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500" />
           </div>
-          <div class="sm:col-span-2">
-            <label id="lbl-new-h-target" class="block text-xs font-extrabold text-[#03045E] mb-1">الهدف الشهري (يوم)</label>
-            <input type="number" id="new-habit-target" min="1" max="31" value="30" class="w-full px-3 py-2 rounded-xl bg-white border border-[#0096C7] text-xs font-extrabold text-[#03045E] focus:outline-none" />
-          </div>
-          <div class="sm:col-span-2 flex gap-2">
-            <button type="submit" id="btn-save-habit" class="flex-1 py-2 px-3 rounded-xl bg-[#0077B6] hover:bg-[#03045E] text-white font-extrabold text-xs transition cursor-pointer">حفظ</button>
-            <button type="button" id="cancel-add-habit-btn" class="py-2 px-3 rounded-xl bg-[#90E0EF] hover:bg-[#48CAE4] text-[#03045E] font-bold text-xs transition cursor-pointer">✕</button>
+          <div class="flex items-center gap-2">
+            <button type="submit" id="btn-save-cat" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition cursor-pointer">Save Category</button>
+            <button type="button" id="cancel-add-cat-btn" class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium transition cursor-pointer">✕</button>
           </div>
         </form>
       </div>
+    </section>
+
+    <!-- F. Daily Habits Matrix & Weekly Schedule -->
+    <section class="bg-white rounded-xl border border-slate-200/90 shadow-card overflow-hidden">
+
+      <!-- Table Header & Quick Actions -->
+      <div class="px-5 py-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="table-sec-title" class="text-sm font-semibold text-slate-900">Daily Habits Matrix &amp; Weekly Schedule</h2>
+          <p id="table-sec-sub" class="text-xs text-slate-500 mt-0.5">Click any habit name or target to edit inline, or drag rows (⋮⋮) to reorder</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="shuffle-recommended-btn" title="Refresh non-active recommended tasks" aria-label="Refresh non-active recommended tasks" class="hidden w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-50 hover:bg-indigo-50 border border-slate-200/90 text-slate-600 hover:text-indigo-600 hover:border-indigo-200 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="lbl-shuffle-rec" class="sr-only">Refresh Recommended</span>
+          </button>
+          <button id="complete-today-btn" title="Complete Today's Habits" aria-label="Complete Today's Habits" class="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-card transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="lbl-complete-today" class="sr-only">Complete Today's Habits</span>
+          </button>
+          <button id="cancel-today-btn" title="Cancel Today's Habits" aria-label="Cancel Today's Habits" class="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="lbl-cancel-today" class="sr-only">Cancel Today's Habits</span>
+          </button>
+          <button id="toggle-add-habit-btn" title="Add Daily Habit" aria-label="Add Daily Habit" class="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-900 hover:bg-slate-800 text-white shadow-card transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span id="lbl-add-habit" class="sr-only">Add Daily Habit</span>
+          </button>
+        </div>
+      </div>
 
       <!-- Matrix Table Wrapper -->
-      <div class="overflow-x-auto rounded-xl border-2 border-[#0096C7]">
+      <div class="overflow-x-auto">
         <table class="w-full border-collapse min-w-[1220px]" id="habits-matrix-table">
           <thead id="habits-matrix-thead"></thead>
-          <tbody id="habits-matrix-tbody" class="divide-y divide-[#90E0EF] text-xs"></tbody>
+          <tbody id="habits-matrix-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
         </table>
+      </div>
+
+      <!-- Matrix Pagination Bar (Shown when tasks in active list > 10) -->
+      <div id="matrix-pagination" class="hidden px-5 py-3 bg-slate-50/60 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <span id="matrix-page-info" class="text-xs font-medium text-slate-500 tabular-nums"></span>
+        <div id="matrix-page-controls" class="flex flex-wrap items-center gap-1.5"></div>
       </div>
 
     </section>
@@ -376,32 +437,240 @@
   </main>
 
   <!-- JSON Inspector & Sync Modal -->
-  <div id="json-modal-backdrop" class="fixed inset-0 bg-[#03045E]/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl bg-white border-2 border-[#00B4D8] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-      <div class="px-5 py-3.5 bg-[#03045E] text-white flex items-center justify-between">
+  <div id="json-modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between">
         <div>
-          <span id="modal-json-sub" class="text-[11px] font-bold text-[#48CAE4]">قاعدة بيانات التطبيق</span>
-          <h3 class="text-base font-extrabold text-white" dir="ltr">habits_data.json</h3>
+          <span id="modal-json-sub" class="text-[11px] font-medium text-slate-500">Application Database</span>
+          <h3 class="text-sm font-semibold text-slate-900" dir="ltr">habits_data.json</h3>
         </div>
         <div class="flex items-center gap-2">
-          <button id="copy-json-btn" class="px-3 py-1.5 rounded-xl bg-[#0077B6] hover:bg-[#0096C7] text-white text-xs font-bold transition cursor-pointer">
-            <span id="lbl-copy-json">نسخ JSON</span>
+          <button id="copy-json-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer">
+            <span id="lbl-copy-json">Copy JSON</span>
           </button>
-          <button id="download-json-btn" class="px-3 py-1.5 rounded-xl bg-[#00B4D8] hover:bg-[#48CAE4] text-[#03045E] text-xs font-extrabold transition cursor-pointer">
-            <span id="lbl-dl-json">تنزيل الملف</span>
+          <button id="download-json-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition cursor-pointer">
+            <span id="lbl-dl-json">Download File</span>
           </button>
-          <button id="close-json-modal-btn" class="p-1.5 rounded-xl bg-[#023E8A] hover:bg-[#0077B6] text-white transition cursor-pointer">✕</button>
+          <button id="close-json-modal-btn" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer">✕</button>
         </div>
       </div>
-      <div class="p-4 bg-[#03045E]/95 overflow-y-auto flex-1 text-xs" dir="ltr">
-        <pre id="json-inspector-code" class="text-[#90E0EF] whitespace-pre-wrap break-words font-mono leading-relaxed"></pre>
+      <div class="p-4 bg-slate-950 overflow-y-auto flex-1 text-xs" dir="ltr">
+        <pre id="json-inspector-code" class="text-indigo-200 whitespace-pre-wrap break-words font-mono leading-relaxed"></pre>
       </div>
-      <div class="px-5 py-3 bg-[#CAF0F8] border-t border-[#90E0EF] flex items-center justify-between text-xs font-bold text-[#03045E]">
-        <span id="modal-json-note">يتم الحفظ تلقائياً في المتصفح وفي ملف JSON المربوط</span>
-        <button id="modal-open-json-btn" class="text-[#023E8A] hover:text-[#03045E] font-extrabold underline cursor-pointer">
-          <span id="lbl-import-json">استيراد ملف .json</span>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 text-xs text-slate-600">
+        <span id="modal-json-note">Primary data source is habits_data.json; link the file for direct saving or download to commit</span>
+        <button id="modal-open-json-btn" class="text-indigo-600 hover:text-indigo-700 font-semibold underline cursor-pointer shrink-0">
+          <span id="lbl-import-json">Import .json file</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- All Sub-Categories Centered Popup Modal -->
+  <div id="all-categories-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-xl bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-4 bg-white border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="popup-cats-title" class="text-sm font-semibold text-slate-900">All Sub-Categories</h3>
+          <p id="popup-cats-sub" class="text-xs text-slate-500 mt-0.5">Choose a sub-category to filter or right-click to delete</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="popup-open-add-subcat-btn" type="button" title="Add Category" aria-label="Add Category" class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-card transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span id="lbl-popup-add-cat" class="sr-only">Add Category</span>
+          </button>
+          <button id="close-all-cats-modal-btn" type="button" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Inline Add Sub-Category Form Inside Popup -->
+      <div id="popup-add-subcat-drawer" class="hidden px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+        <form id="popup-add-subcat-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <div class="sm:col-span-5">
+            <label id="lbl-subcat-ar" class="block text-[11px] font-medium text-slate-600 mb-1">Category Name (Arabic)</label>
+            <input type="text" id="sub-cat-ar" required placeholder="مثال: قواعد بيانات..." class="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-5">
+            <label id="lbl-subcat-en" class="block text-[11px] font-medium text-slate-600 mb-1">Category Name (English)</label>
+            <input type="text" id="sub-cat-en" required placeholder="e.g. Databases..." class="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="sm:col-span-2 flex gap-1.5">
+            <button type="submit" id="btn-save-subcat" class="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition cursor-pointer">Save</button>
+            <button type="button" id="cancel-add-subcat-btn" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-500 text-xs transition cursor-pointer">✕</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Popup Body: Select All + Sub-Categories Grid -->
+      <div class="p-5 overflow-y-auto space-y-3">
+        <button id="popup-select-all-btn" type="button" class="w-full flex items-center justify-between px-4 py-3 rounded-lg border text-xs font-semibold transition cursor-pointer">
+          <span id="lbl-popup-view-all">Show All Sub-Categories</span>
+          <span id="popup-all-count" class="px-2 py-0.5 rounded-full text-[11px] tabular-nums">0</span>
+        </button>
+
+        <div id="popup-subcats-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- Sub-category cards injected dynamically -->
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
+        <span id="popup-cats-hint">Tip: Right-click any category to delete it and its tasks</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Tasks & Completed Drawer Popup Modal -->
+  <div id="category-tasks-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl h-[82vh] bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="cat-tasks-back-btn" type="button" title="Back to Sub-Categories" aria-label="Back to Sub-Categories" class="hidden w-8 h-8 inline-flex items-center justify-center rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 transition cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <div class="min-w-0">
+            <h3 id="cat-tasks-title" class="text-sm font-semibold text-slate-900 truncate">Category Tasks</h3>
+            <p id="cat-tasks-sub" class="text-xs text-slate-500 mt-0.5 tabular-nums">0 Active · 0 Completed</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="toggle-completed-drawer-btn" type="button" title="Show Completed Tasks" aria-label="Show Completed Tasks" class="h-8 px-2.5 inline-flex items-center gap-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-slate-600 hover:text-emerald-700 text-xs font-medium tabular-nums transition cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="header-completed-count" class="text-[11px] font-semibold">0</span>
+          </button>
+          <button id="cat-tasks-add-btn" type="button" title="Add Task to Category" aria-label="Add Task to Category" class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-card transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span id="lbl-cat-tasks-add" class="sr-only">Add Task</span>
+          </button>
+          <button id="close-cat-tasks-modal-btn" type="button" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <!-- Popup Body: Full-Width Active Tasks + Toggleable Completed Slide-Over Drawer -->
+      <div class="relative flex-1 min-h-0 overflow-hidden p-5">
+        <!-- Active Tasks Panel (Full Width, Fixed Height) -->
+        <div class="rounded-xl bg-slate-50/60 border border-slate-200/90 p-4 flex flex-col h-full min-h-0">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80 shrink-0">
+            <h4 id="lbl-cat-active-heading" class="text-xs font-semibold uppercase tracking-wider text-slate-600">Active Tasks</h4>
+            <span id="cat-active-count" class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80">0</span>
+          </div>
+          <div id="cat-active-tasks-list" class="space-y-2 overflow-y-auto flex-1 min-h-0 pe-1"></div>
+          <div id="cat-active-pagination" class="hidden pt-3 mt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <span id="cat-active-page-info" class="text-[11px] font-medium text-slate-500 tabular-nums"></span>
+            <div id="cat-active-page-controls" class="flex items-center gap-1"></div>
+          </div>
+        </div>
+
+        <!-- Drawer Backdrop (Inside Popup Body) -->
+        <div id="cat-completed-drawer-backdrop" class="hidden absolute inset-0 bg-slate-900/20 backdrop-blur-[1px] z-10"></div>
+
+        <!-- Completed / Finished Tasks Slide-Over Drawer -->
+        <aside id="cat-completed-section" class="completed-drawer drawer-closed absolute inset-y-0 end-0 z-20 w-full sm:w-[440px] max-w-full bg-white border-s border-emerald-200/90 shadow-2xl p-4 flex flex-col">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-emerald-200/70 shrink-0">
+            <h4 id="lbl-cat-completed-heading" class="text-xs font-semibold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="lbl-cat-completed-text">Completed / Finished Tasks</span>
+            </h4>
+            <div class="flex items-center gap-2">
+              <span id="cat-completed-count" class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">0</span>
+              <button id="close-completed-drawer-btn" type="button" title="Hide Completed Tasks" aria-label="Hide Completed Tasks" class="w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer">✕</button>
+            </div>
+          </div>
+          <div id="cat-completed-tasks-list" class="space-y-2 overflow-y-auto flex-1 min-h-0 pe-1"></div>
+          <div id="cat-completed-pagination" class="hidden pt-3 mt-3 border-t border-emerald-200/70 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <span id="cat-completed-page-info" class="text-[11px] font-medium text-emerald-700/80 tabular-nums"></span>
+            <div id="cat-completed-page-controls" class="flex items-center gap-1"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between shrink-0">
+        <span id="cat-tasks-footer-note">Completed tasks are excluded from Recommended and can be restored anytime</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right-Click Category Context Menu -->
+  <div id="cat-context-menu" class="fixed z-[60] hidden bg-white border border-slate-200 rounded-lg shadow-xl p-1 min-w-[175px]">
+    <button id="ctx-delete-cat-btn" type="button" class="w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer text-start">
+      <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+      </svg>
+      <span id="lbl-ctx-delete-cat">Delete Category</span>
+    </button>
+  </div>
+
+  <!-- Confirm Delete Category Dialog -->
+  <div id="delete-cat-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden">
+      <div class="p-5 flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 id="del-cat-modal-title" class="text-sm font-semibold text-slate-900">Delete Category?</h3>
+          <p id="del-cat-modal-desc" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="cancel-del-cat-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer">
+          <span id="lbl-cancel-del">Cancel</span>
+        </button>
+        <button id="confirm-del-cat-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium shadow-card transition cursor-pointer">
+          <span id="lbl-confirm-del">Delete Category &amp; Tasks</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Task Centered Popup Modal -->
+  <div id="add-habit-panel" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-white border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="lbl-add-habit-modal-title" class="text-sm font-semibold text-slate-900">Add New Task</h3>
+          <p id="lbl-add-habit-modal-sub" class="text-xs text-slate-500 mt-0.5">Assign the task to an existing category and set its monthly target</p>
+        </div>
+        <button type="button" id="cancel-add-habit-btn" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer">✕</button>
+      </div>
+
+      <form id="add-habit-form" class="p-5 space-y-4">
+        <div>
+          <label id="lbl-new-h-name" for="new-habit-name" class="block text-xs font-medium text-slate-600 mb-1.5">Task Name</label>
+          <input type="text" id="new-habit-name" required placeholder="e.g. Build API caching layer..." class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label id="lbl-new-h-desc" for="new-habit-desc" class="block text-xs font-medium text-slate-600 mb-1.5">Description (Optional)</label>
+          <input type="text" id="new-habit-desc" placeholder="Short note or goal detail..." class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-8">
+            <label id="lbl-new-h-cat" for="new-habit-category" class="block text-xs font-medium text-slate-600 mb-1.5">Category</label>
+            <select id="new-habit-category" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500"></select>
+          </div>
+          <div class="sm:col-span-4">
+            <label id="lbl-new-h-target" for="new-habit-target" class="block text-xs font-medium text-slate-600 mb-1.5">Monthly Target (days)</label>
+            <input type="number" id="new-habit-target" min="1" max="31" value="20" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold tabular-nums text-slate-900 focus:bg-white focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" id="cancel-add-habit-footer-btn" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer">
+            <span id="lbl-cancel-add-habit">Cancel</span>
+          </button>
+          <button type="submit" id="btn-save-habit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs shadow-card transition cursor-pointer">Save Task</button>
+        </div>
+      </form>
     </div>
   </div>
 
