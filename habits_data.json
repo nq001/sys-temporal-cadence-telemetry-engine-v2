@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "version": 1,
+    "defaultYear": 2026,
+    "defaultMonth": 12,
+    "language": "ar",
+    "updatedAt": ""
+  },
+  "categories": [
+    { "id": "all", "nameAr": "الكل", "nameEn": "All" }
+  ],
+  "habits": [],
+  "records": {}
+}
