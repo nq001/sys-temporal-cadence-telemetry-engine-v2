@@ -148,7 +148,21 @@ const I18N = {
     toastReloadFailed: 'تعذر تحميل habits_data.json تلقائياً — استخدم زر الفتح 📂',
     toastActiveMarked: (n) => `تم تثبيت "${n}" كنشط الآن بالأعلى`,
     toastActiveRemoved: (n) => `تم إلغاء تثبيت "${n}" من النشط الآن`,
-    toastRecShuffled: 'تم تجديد المهام المقترحة (مع الحفاظ على المهام النشطة)'
+    toastRecShuffled: 'تم تجديد المهام المقترحة (مع الحفاظ على المهام النشطة)',
+    mobileKpiSectionTitle: 'ملخص المؤشرات',
+    mobileChartsSectionTitle: 'التحليلات والرسوم البيانية',
+    mobileCatsSectionTitle: 'التصنيفات',
+    mobileScrollWeeksPrev: 'التمرير للأسابيع السابقة',
+    mobileScrollWeeksNext: 'التمرير للأسابيع التالية',
+    toggleSectionLabel: 'إظهار أو إخفاء القسم',
+    mobileWeeksDrawerTitle: 'الأسابيع',
+    mobileWeeksDrawerHint: 'انقر على أي أسبوع لفتحه في نافذة منبثقة',
+    mobileHideWeeksDrawer: 'إخفاء',
+    mobileToggleWeeksDrawer: 'إظهار أو إخفاء درج الأسابيع',
+    weekPopupDone: 'تم',
+    weekPopupSummary: (done, total) => `${done} / ${total} مكتمل في هذا الأسبوع`,
+    weekPopupPrev: 'الأسبوع السابق',
+    weekPopupNext: 'الأسبوع التالي'
   },
   en: {
     dir: 'ltr',
@@ -286,7 +300,21 @@ const I18N = {
     toastReloadFailed: 'Could not fetch habits_data.json — use Open 📂',
     toastActiveMarked: (n) => `Pinned "${n}" as Active Now at the top`,
     toastActiveRemoved: (n) => `Removed "${n}" from Active Now`,
-    toastRecShuffled: 'Refreshed non-active recommended tasks'
+    toastRecShuffled: 'Refreshed non-active recommended tasks',
+    mobileKpiSectionTitle: 'KPI Summary',
+    mobileChartsSectionTitle: 'Analytics & Charts',
+    mobileCatsSectionTitle: 'Categories',
+    mobileScrollWeeksPrev: 'Scroll to previous weeks',
+    mobileScrollWeeksNext: 'Scroll to next weeks',
+    toggleSectionLabel: 'Show or hide section',
+    mobileWeeksDrawerTitle: 'Weeks',
+    mobileWeeksDrawerHint: 'Tap any week to open it in a popup',
+    mobileHideWeeksDrawer: 'Hide',
+    mobileToggleWeeksDrawer: 'Show or hide weeks drawer',
+    weekPopupDone: 'Done',
+    weekPopupSummary: (done, total) => `${done} / ${total} completed this week`,
+    weekPopupPrev: 'Previous week',
+    weekPopupNext: 'Next week'
   }
 };
 
@@ -1733,6 +1761,25 @@ function applyLanguageTexts(daysCount) {
 
   // All Sub-Categories Popup, Context Menu & Delete Confirm Modal texts
   const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt('mobile-kpi-sec-title', t.mobileKpiSectionTitle);
+  setTxt('mobile-charts-sec-title', t.mobileChartsSectionTitle);
+  setTxt('mobile-cats-sec-title', t.mobileCatsSectionTitle);
+  setTxt('mobile-weeks-drawer-title', t.mobileWeeksDrawerTitle);
+  setTxt('mobile-weeks-drawer-hint', t.mobileWeeksDrawerHint);
+  setTxt('lbl-hide-weeks-drawer', t.mobileHideWeeksDrawer);
+  setTxt('lbl-week-popup-done', t.weekPopupDone);
+
+  const weekPopupPrevBtn = document.getElementById('week-popup-prev-btn');
+  if (weekPopupPrevBtn) { weekPopupPrevBtn.title = t.weekPopupPrev; weekPopupPrevBtn.setAttribute('aria-label', t.weekPopupPrev); }
+  const weekPopupNextBtn = document.getElementById('week-popup-next-btn');
+  if (weekPopupNextBtn) { weekPopupNextBtn.title = t.weekPopupNext; weekPopupNextBtn.setAttribute('aria-label', t.weekPopupNext); }
+  const drawerChevronBtn = document.getElementById('mobile-weeks-drawer-chevron-btn');
+  if (drawerChevronBtn) { drawerChevronBtn.title = t.mobileToggleWeeksDrawer; drawerChevronBtn.setAttribute('aria-label', t.mobileToggleWeeksDrawer); }
+  ['mobile-toggle-kpi-btn', 'mobile-toggle-weeks-btn', 'mobile-toggle-charts-btn', 'mobile-toggle-cats-btn', 'mobile-toggle-matrix-btn'].forEach(btnId => {
+    const b = document.getElementById(btnId);
+    if (b) b.setAttribute('aria-label', t.toggleSectionLabel);
+  });
+
   setTxt('popup-cats-title', t.popupCatsTitle);
   setTxt('popup-cats-sub', t.popupCatsSub);
   setTxt('lbl-popup-add-cat', t.popupAddCat);
@@ -2385,6 +2432,21 @@ function renderCategories() {
       catSelect.value = appData.selectedCategory;
     }
   }
+
+  // Sync mobile-only active category preview badge on collapsed Categories header
+  const mobileCatBadge = document.getElementById('mobile-active-cat-badge');
+  if (mobileCatBadge) {
+    if (appData.selectedCategory === 'recommended') {
+      mobileCatBadge.textContent = `${t.recommendedCategory} (${recCount})`;
+    } else if (appData.selectedCategory === 'all') {
+      mobileCatBadge.textContent = `${allLabel} (${allEligibleCount})`;
+    } else {
+      const selCat = appData.categories.find(c => c.id === appData.selectedCategory);
+      const selName = selCat ? (appData.lang === 'ar' ? (selCat.nameAr || selCat.nameEn) : (selCat.nameEn || selCat.nameAr)) : allLabel;
+      const selCount = selCat ? appData.habits.filter(h => !h.completed && h.categoryId === selCat.id).length : allEligibleCount;
+      mobileCatBadge.textContent = `${selName} (${selCount})`;
+    }
+  }
 }
 
 // Render KPI Strip (Row 3)
@@ -2394,6 +2456,9 @@ function renderKPIs(m) {
   document.getElementById('kpi1-mom-badge').textContent = `${sign}${m.momDiff}% MoM`;
   document.getElementById('kpi1-val').textContent = `${m.adherenceRate}%`;
   document.getElementById('kpi1-bar').style.width = `${m.adherenceRate}%`;
+
+  const mobileKpiPill = document.getElementById('mobile-kpi-summary-pill');
+  if (mobileKpiPill) mobileKpiPill.textContent = `${m.adherenceRate}%`;
 
   document.getElementById('kpi2-val').textContent = m.totalCompleted;
   document.getElementById('kpi2-sub').textContent = t.kpi2Sub(m.totalCompleted, m.totalTarget);
@@ -2435,6 +2500,11 @@ function renderWeeklyCards(m) {
         <div style="width:${w.pct}%" class="h-full rounded-full bg-indigo-600 transition-all duration-300"></div>
       </div>
     `;
+    card.addEventListener('click', () => {
+      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        openWeekPopupModal(w.index);
+      }
+    });
     grid.appendChild(card);
   });
 }
@@ -2716,11 +2786,407 @@ function renderMatrixPagination(totalItems, startIdx, endIdx, totalPages) {
   controlsEl.appendChild(makeNavBtn(true));
 }
 
+// Mobile-Only Helper: Smoothly scroll the Matrix Table horizontally to a specific week column (LTR & RTL aware)
+let mobileSelectedWeekIndex = null;
+let activeWeekPopupIndex = null;
+
+function setMobileWeeksDrawerOpen(isOpen) {
+  const drawer = document.getElementById('mobile-weeks-drawer');
+  const toggleBtn = document.getElementById('mobile-weeks-drawer-toggle');
+  const chevronBtn = document.getElementById('mobile-weeks-drawer-chevron-btn');
+  const chevron = document.getElementById('mobile-weeks-drawer-chevron');
+  if (!drawer) return;
+
+  drawer.classList.toggle('drawer-open', isOpen);
+  drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  if (chevronBtn) chevronBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  if (chevron) chevron.classList.toggle('mobile-chevron-open', isOpen);
+}
+
+function openWeekPopupModal(weekIndex) {
+  activeWeekPopupIndex = Number(weekIndex);
+  mobileSelectedWeekIndex = Number(weekIndex);
+  const modal = document.getElementById('mobile-week-popup-modal');
+  if (!modal) return;
+  const m = computeMetrics();
+  renderWeekPopupModal(m);
+  modal.classList.remove('hidden');
+  scrollMatrixToWeek(activeWeekPopupIndex);
+}
+
+function closeWeekPopupModal() {
+  activeWeekPopupIndex = null;
+  const modal = document.getElementById('mobile-week-popup-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function stepWeekPopup(direction) {
+  const m = computeMetrics();
+  const activeDay = getActiveDayForSelectedMonth(m.daysCount);
+  const { orderedWeeks } = getOrderedWeeksActiveFirst(m.weeklyStats, activeDay);
+  if (!orderedWeeks.length) return;
+  const curPos = orderedWeeks.findIndex(w => w.index === activeWeekPopupIndex);
+  const basePos = curPos >= 0 ? curPos : 0;
+  const nextPos = (basePos + direction + orderedWeeks.length) % orderedWeeks.length;
+  openWeekPopupModal(orderedWeeks[nextPos].index);
+}
+
+function renderWeekPopupModal(m) {
+  const modal = document.getElementById('mobile-week-popup-modal');
+  if (!modal || activeWeekPopupIndex === null) return;
+
+  const t = I18N[appData.lang];
+  const todayDate = getActiveDayForSelectedMonth(m.daysCount);
+  const weekStat = (m.weeklyStats || []).find(w => w.index === activeWeekPopupIndex) || m.weeklyStats[0];
+  if (!weekStat) return;
+
+  activeWeekPopupIndex = weekStat.index;
+  const titleEl = document.getElementById('week-popup-title');
+  const pctEl = document.getElementById('week-popup-pct');
+  const subEl = document.getElementById('week-popup-sub');
+  const footerEl = document.getElementById('week-popup-footer-summary');
+  const listEl = document.getElementById('week-popup-tasks-list');
+  const bodyEl = document.getElementById('week-popup-body');
+  const prevScrollTop = bodyEl ? bodyEl.scrollTop : 0;
+
+  if (titleEl) titleEl.textContent = weekStat.title;
+  if (pctEl) pctEl.textContent = `${weekStat.pct}%`;
+  if (subEl) subEl.textContent = t.daysRange(weekStat.start, weekStat.end);
+  if (footerEl) footerEl.textContent = t.weekPopupSummary(weekStat.completed, weekStat.possible);
+
+  const activePill = document.getElementById('mobile-active-week-pill');
+  if (activePill) activePill.textContent = `${weekStat.title} (${weekStat.start}–${weekStat.end})`;
+
+  // Render All Weeks Tabs Strip inside the Popup (Active Week First)
+  const tabsEl = document.getElementById('week-popup-tabs');
+  if (tabsEl) {
+    tabsEl.innerHTML = '';
+    const { orderedWeeks } = getOrderedWeeksActiveFirst(m.weeklyStats || [], todayDate);
+    orderedWeeks.forEach(w => {
+      const isSelected = w.index === weekStat.index;
+      const tabBtn = document.createElement('button');
+      tabBtn.type = 'button';
+      tabBtn.className = isSelected
+        ? 'px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-600 text-[11px] font-semibold whitespace-nowrap tabular-nums shadow-card shrink-0 transition cursor-pointer'
+        : 'px-2.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200/90 hover:bg-slate-100 text-[11px] font-medium whitespace-nowrap tabular-nums shrink-0 transition cursor-pointer';
+      tabBtn.textContent = `${w.title} (${w.start}–${w.end}) · ${w.pct}%`;
+      tabBtn.addEventListener('click', () => {
+        if (w.index !== activeWeekPopupIndex) openWeekPopupModal(w.index);
+      });
+      tabsEl.appendChild(tabBtn);
+    });
+  }
+
+  if (!listEl) return;
+  listEl.innerHTML = '';
+
+  const weekDays = [];
+  for (let d = weekStat.start; d <= weekStat.end; d++) weekDays.push(d);
+
+  if (!m.habitStats || m.habitStats.length === 0) {
+    listEl.innerHTML = `<div class="py-10 text-center text-xs font-medium text-slate-500">${escapeHtml(t.emptyHabits)}</div>`;
+    return;
+  }
+
+  m.habitStats.forEach((habit, idx) => {
+    const badgeClass = getCategoryBadgeClass(habit.categoryId, idx);
+    const weekDoneCount = weekDays.reduce((acc, d) => acc + (habit.checkedSet.has(d) ? 1 : 0), 0);
+
+    const card = document.createElement('div');
+    card.className = habit.isActiveNow
+      ? 'bg-indigo-50/40 rounded-xl border border-indigo-200/90 p-3 shadow-card'
+      : 'bg-white rounded-xl border border-slate-200/90 p-3 shadow-card';
+
+    const activeBadgeHtml = habit.isActiveNow
+      ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-600 text-white shrink-0">⚡</span>`
+      : '';
+
+    const headerRow = document.createElement('div');
+    headerRow.className = 'flex items-start justify-between gap-2';
+    headerRow.innerHTML = `
+      <div class="min-w-0">
+        <div class="text-xs font-semibold text-slate-900 leading-snug break-words">${escapeHtml(habit.displayName)}</div>
+        <div class="flex flex-wrap items-center gap-1 mt-1">
+          <span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded-md border ${badgeClass}">${escapeHtml(habit.categoryName)}</span>
+          ${activeBadgeHtml}
+        </div>
+      </div>
+      <span class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200/80 shrink-0">${weekDoneCount}/${weekDays.length}</span>
+    `;
+    card.appendChild(headerRow);
+
+    const daysGrid = document.createElement('div');
+    daysGrid.className = 'grid grid-cols-7 gap-1.5 mt-2.5';
+
+    weekDays.forEach(d => {
+      const dow = getDayOfWeekSundayStart(d);
+      const isChecked = habit.checkedSet.has(d);
+      const isToday = d === todayDate;
+
+      const dayBtn = document.createElement('button');
+      dayBtn.type = 'button';
+      dayBtn.className = isChecked
+        ? 'habit-check-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg border bg-indigo-600 border-indigo-600 text-white shadow-card cursor-pointer'
+        : (isToday
+            ? 'habit-check-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg border bg-indigo-50/70 border-indigo-300 text-indigo-800 cursor-pointer'
+            : 'habit-check-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg border bg-slate-50/80 border-slate-200 text-slate-700 cursor-pointer');
+
+      dayBtn.innerHTML = `
+        <span class="text-[9px] font-medium leading-none ${isChecked ? 'text-indigo-100' : (isToday ? 'text-indigo-600' : 'text-slate-400')}">${escapeHtml(t.weekdaysShort[dow])}</span>
+        <span class="text-[11px] font-semibold tabular-nums mt-0.5 leading-none">${d}</span>
+        <span class="mt-1 w-4 h-4 rounded-[4px] flex items-center justify-center ${isChecked ? 'bg-white/20 text-white' : (isToday ? 'bg-white border border-indigo-300' : 'bg-white border border-slate-300')}">
+          ${isChecked ? '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+        </span>
+      `;
+      dayBtn.addEventListener('click', () => toggleHabitDay(habit.id, d));
+      daysGrid.appendChild(dayBtn);
+    });
+
+    card.appendChild(daysGrid);
+    listEl.appendChild(card);
+  });
+
+  if (bodyEl && prevScrollTop > 0) {
+    bodyEl.scrollTop = prevScrollTop;
+  }
+}
+
+function scrollMatrixToWeek(weekIndex, weekLabelText = null) {
+  const wrapper = document.getElementById('matrix-scroll-wrapper');
+  const th = document.querySelector(`#habits-matrix-thead th[data-week-header="${weekIndex}"]`);
+  const stickyTh = document.querySelector('#habits-matrix-thead th[data-sticky-col="true"]');
+  if (!wrapper || !th) return;
+
+  mobileSelectedWeekIndex = weekIndex;
+  const wrapperRect = wrapper.getBoundingClientRect();
+  const thRect = th.getBoundingClientRect();
+  const stickyWidth = stickyTh ? stickyTh.getBoundingClientRect().width : 0;
+  const isRtl = document.documentElement.dir === 'rtl';
+
+  let delta = 0;
+  if (isRtl) {
+    const targetRight = wrapperRect.right - stickyWidth;
+    delta = thRect.right - targetRight;
+  } else {
+    const targetLeft = wrapperRect.left + stickyWidth;
+    delta = thRect.left - targetLeft;
+  }
+
+  if (typeof wrapper.scrollBy === 'function') {
+    wrapper.scrollBy({ left: delta, behavior: 'smooth' });
+  } else {
+    wrapper.scrollLeft += delta;
+  }
+
+  const activePill = document.getElementById('mobile-active-week-pill');
+  if (activePill && weekLabelText) {
+    activePill.textContent = weekLabelText;
+  }
+
+  // Highlight selected week card in mobile drawer
+  const pillsWrap = document.getElementById('mobile-week-jump-pills');
+  if (pillsWrap) {
+    pillsWrap.querySelectorAll('button[data-jump-week]').forEach(btn => {
+      const isSelected = Number(btn.getAttribute('data-jump-week')) === Number(weekIndex);
+      btn.className = isSelected
+        ? 'w-full rounded-lg p-2.5 border bg-indigo-50/80 border-indigo-400 ring-1 ring-indigo-500/20 text-start transition cursor-pointer'
+        : 'w-full rounded-lg p-2.5 border bg-slate-50/80 border-slate-200/90 hover:bg-white text-start transition cursor-pointer';
+    });
+  }
+}
+
+function renderMobileMatrixWeekBar(orderedWeeks, activeWeekIndex, weeklyStats = []) {
+  const t = I18N[appData.lang];
+  const pillsWrap = document.getElementById('mobile-week-jump-pills');
+  const activePill = document.getElementById('mobile-active-week-pill');
+  if (!pillsWrap) return;
+  pillsWrap.innerHTML = '';
+
+  const statsByIdx = new Map((weeklyStats || []).map(ws => [ws.index, ws]));
+  const validIndices = new Set(orderedWeeks.map(w => w.index));
+  const highlightedIdx = (mobileSelectedWeekIndex !== null && validIndices.has(mobileSelectedWeekIndex))
+    ? mobileSelectedWeekIndex
+    : activeWeekIndex;
+
+  const activeObj = orderedWeeks.find(w => w.index === highlightedIdx) || orderedWeeks[0];
+  if (activePill && activeObj) {
+    activePill.textContent = `${activeObj.title} (${activeObj.start}–${activeObj.end})`;
+  }
+
+  orderedWeeks.forEach(w => {
+    const isSelected = w.index === highlightedIdx;
+    const isCurrentWeek = w.index === activeWeekIndex;
+    const ws = statsByIdx.get(w.index);
+    const pct = ws ? ws.pct : 0;
+    const labelText = `${w.title} (${w.start}–${w.end})`;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('data-jump-week', String(w.index));
+    btn.className = isSelected
+      ? 'w-full rounded-lg p-2.5 border bg-indigo-50/80 border-indigo-400 ring-1 ring-indigo-500/20 text-start transition cursor-pointer'
+      : 'w-full rounded-lg p-2.5 border bg-slate-50/80 border-slate-200/90 hover:bg-white text-start transition cursor-pointer';
+    btn.innerHTML = `
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-xs font-semibold ${isSelected || isCurrentWeek ? 'text-indigo-700' : 'text-slate-800'} truncate">${escapeHtml(w.title)}</span>
+        <span class="text-[11px] font-semibold tabular-nums ${isSelected || isCurrentWeek ? 'text-indigo-600' : 'text-slate-600'} shrink-0">${pct}%</span>
+      </div>
+      <div class="text-[10px] font-medium tabular-nums text-slate-500 mt-0.5">${escapeHtml(t.daysRange(w.start, w.end))}</div>
+      <div class="w-full h-1 rounded-full overflow-hidden mt-1.5 ${isSelected ? 'bg-indigo-100' : 'bg-slate-200/80'}">
+        <div style="width:${pct}%" class="h-full rounded-full bg-indigo-600"></div>
+      </div>
+    `;
+    btn.addEventListener('click', () => openWeekPopupModal(w.index));
+    pillsWrap.appendChild(btn);
+  });
+}
+
+// Mobile-Only Tasks-Only List (Shown inside Daily Habits Matrix on < 768px; weeks & checkboxes live in Week Popup)
+function renderMobileTasksList(pageHabits) {
+  const listEl = document.getElementById('mobile-matrix-tasks-list');
+  if (!listEl) return;
+
+  const t = I18N[appData.lang];
+  listEl.innerHTML = '';
+
+  if (!pageHabits || pageHabits.length === 0) {
+    listEl.innerHTML = `<div class="py-10 px-4 text-center text-xs font-medium text-slate-500">${escapeHtml(t.emptyHabits)}</div>`;
+    return;
+  }
+
+  pageHabits.forEach((habit, idx) => {
+    const badgeClass = getCategoryBadgeClass(habit.categoryId, idx);
+    const activeBadgeHtml = habit.isActiveNow
+      ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-600 text-white">⚡ ${escapeHtml(t.activeNowBadge)}</span>`
+      : '';
+    const descHtml = habit.displayDescription
+      ? `<div class="text-[11px] text-slate-500 leading-relaxed mt-0.5 line-clamp-2">${escapeHtml(habit.displayDescription)}</div>`
+      : '';
+    const activeBtnTitle = habit.isActiveNow ? t.unmarkActiveTitle : t.markActiveTitle;
+    const activeBtnHtml = habit.canMarkActive
+      ? `<button type="button" data-m-toggle-active="${escapeHtml(habit.id)}" title="${escapeHtml(activeBtnTitle)}" aria-label="${escapeHtml(activeBtnTitle)}" class="${habit.isActiveNow ? 'bg-indigo-600 text-white border border-indigo-600' : 'bg-slate-50 text-slate-500 border border-slate-200/80 active:bg-indigo-50 active:text-indigo-600'} w-8 h-8 inline-flex items-center justify-center rounded-lg transition cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="${habit.isActiveNow ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </button>`
+      : '';
+
+    const row = document.createElement('div');
+    row.className = habit.isActiveNow
+      ? 'px-4 py-3 bg-indigo-50/35 space-y-2'
+      : 'px-4 py-3 bg-white space-y-2';
+
+    row.innerHTML = `
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="min-w-0 flex-1">
+          <div data-m-edit-name="${escapeHtml(habit.id)}" class="text-[13px] font-semibold text-slate-900 leading-snug break-words cursor-pointer hover:text-indigo-600 transition-colors">${escapeHtml(habit.displayName)}</div>
+          ${descHtml}
+          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+            <span class="inline-block text-[10px] font-medium px-2 py-0.5 rounded-md border ${badgeClass}">${escapeHtml(habit.categoryName)}</span>
+            ${activeBadgeHtml}
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          ${activeBtnHtml}
+          <button type="button" data-m-complete-habit="${escapeHtml(habit.id)}" title="${escapeHtml(t.completeTaskTitle)}" aria-label="${escapeHtml(t.completeTaskTitle)}" class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-slate-50 text-slate-500 border border-slate-200/80 active:bg-emerald-50 active:text-emerald-600 transition cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
+          <button type="button" data-m-del-habit="${escapeHtml(habit.id)}" title="${escapeHtml(t.deleteTaskTitle)}" aria-label="${escapeHtml(t.deleteTaskTitle)}" class="w-8 h-8 inline-flex items-center justify-center rounded-lg bg-slate-50 text-slate-500 border border-slate-200/80 active:bg-rose-50 active:text-rose-600 transition cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-0.5">
+        <button type="button" data-m-edit-target="${escapeHtml(habit.id)}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums bg-slate-100 text-slate-700 border border-slate-200/80 transition cursor-pointer shrink-0">
+          ${escapeHtml(t.thTarget)}: ${habit.target}d
+        </button>
+        <div class="flex-1 flex items-center gap-2 min-w-0">
+          <div class="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+            <div style="width:${habit.pct}%" class="h-full rounded-full bg-indigo-600 transition-all duration-300"></div>
+          </div>
+          <span class="text-[11px] font-semibold tabular-nums text-slate-700 shrink-0">${habit.completed}/${habit.target} (${habit.pct}%)</span>
+        </div>
+      </div>
+    `;
+    listEl.appendChild(row);
+  });
+
+  // Bind inline edits & actions on mobile tasks list
+  listEl.querySelectorAll('[data-m-edit-name]').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.getAttribute('data-m-edit-name');
+      const habit = appData.habits.find(h => h.id === id);
+      if (!habit) return;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = getHabitDisplayName(habit);
+      input.className = 'w-full px-2 py-1 rounded-md bg-white border border-indigo-500 text-xs font-semibold text-slate-900 focus:outline-none';
+      el.replaceWith(input);
+      input.focus();
+      const commit = () => {
+        const val = input.value.trim();
+        if (val) {
+          if (appData.lang === 'ar') habit.nameAr = val;
+          else habit.nameEn = val;
+          saveData();
+        }
+        renderAll();
+      };
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') commit(); });
+    });
+  });
+
+  listEl.querySelectorAll('[data-m-edit-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-m-edit-target');
+      const habit = appData.habits.find(h => h.id === id);
+      if (!habit) return;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '1';
+      input.max = '31';
+      input.value = habit.target || 30;
+      input.className = 'w-16 px-2 py-0.5 rounded-md bg-white border border-indigo-500 text-xs font-semibold tabular-nums text-center text-slate-900 focus:outline-none';
+      btn.replaceWith(input);
+      input.focus();
+      const commit = () => {
+        const num = Math.min(31, Math.max(1, parseInt(input.value, 10) || 30));
+        habit.target = num;
+        saveData();
+        renderAll();
+      };
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') commit(); });
+    });
+  });
+
+  listEl.querySelectorAll('[data-m-toggle-active]').forEach(btn => {
+    btn.addEventListener('click', () => toggleActiveTask(btn.getAttribute('data-m-toggle-active')));
+  });
+
+  listEl.querySelectorAll('[data-m-complete-habit]').forEach(btn => {
+    btn.addEventListener('click', () => toggleHabitCompleted(btn.getAttribute('data-m-complete-habit')));
+  });
+
+  listEl.querySelectorAll('[data-m-del-habit]').forEach(btn => {
+    btn.addEventListener('click', () => deleteHabitById(btn.getAttribute('data-m-del-habit')));
+  });
+}
+
 // Render Interactive Matrix Table (Row 8)
 function renderMatrixTable(m) {
   const t = I18N[appData.lang];
   const thead = document.getElementById('habits-matrix-thead');
   const tbody = document.getElementById('habits-matrix-tbody');
+  const scrollWrapper = document.getElementById('matrix-scroll-wrapper');
+  const prevScrollLeft = scrollWrapper ? scrollWrapper.scrollLeft : 0;
 
   const todayDate = getActiveDayForSelectedMonth(m.daysCount);
   const { orderedWeeks, activeWeekIndex } = getOrderedWeeksActiveFirst(m.weeks, todayDate);
@@ -2729,7 +3195,12 @@ function renderMatrixTable(m) {
     for (let d = w.start; d <= w.end; d++) orderedDays.push(d);
   });
 
+  renderMobileMatrixWeekBar(orderedWeeks, activeWeekIndex, m.weeklyStats);
+
   const stickySide = appData.lang === 'ar' ? 'right-0 border-l' : 'left-0 border-r';
+  const allowDesktopDrag = typeof window !== 'undefined'
+    && window.innerWidth >= 768
+    && !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
   const shuffleRecBtn = document.getElementById('shuffle-recommended-btn');
   if (shuffleRecBtn) {
@@ -2739,10 +3210,10 @@ function renderMatrixTable(m) {
   // Row 1 of Header: Week Spans (Active Week First, Sunday Start)
   let r1 = `
     <tr class="bg-slate-50 text-slate-500 text-[11px] font-semibold border-b border-slate-200/80">
-      <th rowspan="2" class="sticky ${stickySide} z-20 bg-slate-50 py-3 px-4 min-w-[270px] border-slate-200/80 sticky-col-shadow text-start text-slate-600">
+      <th rowspan="2" data-sticky-col="true" class="sticky ${stickySide} z-20 bg-slate-50 py-2.5 px-2.5 md:py-3 md:px-4 w-[132px] min-w-[132px] max-w-[132px] md:w-auto md:min-w-[270px] md:max-w-none border-slate-200/80 sticky-col-shadow text-start text-slate-600">
         ${t.thHabit}
       </th>
-      <th rowspan="2" class="py-2.5 px-2 text-center min-w-[68px] border-x border-slate-200/80 bg-slate-50 text-slate-600">
+      <th rowspan="2" class="py-2.5 px-2 text-center min-w-[60px] md:min-w-[68px] border-x border-slate-200/80 bg-slate-50 text-slate-600">
         ${t.thTarget}
       </th>
   `;
@@ -2754,7 +3225,7 @@ function renderMatrixTable(m) {
       ? 'bg-indigo-50/70 text-indigo-700'
       : (idx % 2 === 0 ? 'bg-slate-50 text-slate-600' : 'bg-slate-100/60 text-slate-600');
     r1 += `
-      <th colspan="${span}" class="py-2 px-1 text-center border-x border-slate-200/80 tabular-nums ${wkCls}">
+      <th colspan="${span}" data-week-header="${w.index}" class="py-2 px-1 text-center border-x border-slate-200/80 tabular-nums ${wkCls}">
         ${w.title} <span class="font-normal opacity-75">(${w.start}–${w.end})</span>
       </th>
     `;
@@ -2774,7 +3245,7 @@ function renderMatrixTable(m) {
     const isToday = d === todayDate;
     const todayHdr = isToday ? 'bg-indigo-600 text-white' : '';
     r2 += `
-      <th class="py-1.5 px-1 text-center min-w-[32px] border-x border-slate-200/60 tabular-nums ${todayHdr}">
+      <th class="py-1.5 px-1 text-center min-w-[36px] md:min-w-[32px] border-x border-slate-200/60 tabular-nums ${todayHdr}">
         <div class="font-semibold">${d}</div>
         <div class="text-[9px] ${isToday ? 'text-indigo-100' : 'text-slate-400'}">${t.weekdaysShort[dow]}</div>
       </th>
@@ -2783,11 +3254,22 @@ function renderMatrixTable(m) {
   r2 += `</tr>`;
   thead.innerHTML = r1 + r2;
 
+  // Clicking any week header in mobile view opens that week as a popup
+  thead.querySelectorAll('th[data-week-header]').forEach(thEl => {
+    thEl.addEventListener('click', () => {
+      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        const wIdx = Number(thEl.getAttribute('data-week-header'));
+        if (Number.isFinite(wIdx)) openWeekPopupModal(wIdx);
+      }
+    });
+  });
+
   // Table Body Rows (Paginated when filtered list > 10)
   tbody.innerHTML = '';
   const totalItems = m.habitStats.length;
   if (totalItems === 0) {
     renderMatrixPagination(0, 0, 0, 1);
+    renderMobileTasksList([]);
     tbody.innerHTML = `
       <tr>
         <td colspan="${m.daysCount + 3}" class="py-10 text-center font-medium text-slate-500">
@@ -2807,84 +3289,87 @@ function renderMatrixTable(m) {
   const pageHabits = m.habitStats.slice(startIdx, endIdx);
 
   renderMatrixPagination(totalItems, startIdx, endIdx, totalPages);
+  renderMobileTasksList(pageHabits);
 
   pageHabits.forEach((habit, idx) => {
     const badgeClass = getCategoryBadgeClass(habit.categoryId, idx);
 
     const tr = document.createElement('tr');
-    tr.draggable = true;
+    tr.draggable = allowDesktopDrag;
     tr.dataset.habitId = habit.id;
     tr.className = habit.isActiveNow
       ? 'group bg-indigo-50/35 hover:bg-indigo-50/60 transition-colors'
       : 'group bg-white hover:bg-slate-50 transition-colors';
 
-    // Drag and drop reordering
-    tr.addEventListener('dragstart', () => {
-      draggedHabitId = habit.id;
-      tr.classList.add('dragging-row');
-    });
-    tr.addEventListener('dragend', () => {
-      draggedHabitId = null;
-      tr.classList.remove('dragging-row');
-      tbody.querySelectorAll('tr').forEach(r => r.classList.remove('drag-over-row'));
-    });
-    tr.addEventListener('dragover', e => {
-      e.preventDefault();
-      tr.classList.add('drag-over-row');
-    });
-    tr.addEventListener('dragleave', () => tr.classList.remove('drag-over-row'));
-    tr.addEventListener('drop', e => {
-      e.preventDefault();
-      tr.classList.remove('drag-over-row');
-      if (!draggedHabitId || draggedHabitId === habit.id) return;
-      const fromIdx = appData.habits.findIndex(h => h.id === draggedHabitId);
-      const toIdx = appData.habits.findIndex(h => h.id === habit.id);
-      if (fromIdx > -1 && toIdx > -1) {
-        const [moved] = appData.habits.splice(fromIdx, 1);
-        appData.habits.splice(toIdx, 0, moved);
-        saveData();
-        renderAll();
-      }
-    });
+    // Drag and drop reordering (desktop only so touch scroll on mobile is never hijacked)
+    if (allowDesktopDrag) {
+      tr.addEventListener('dragstart', () => {
+        draggedHabitId = habit.id;
+        tr.classList.add('dragging-row');
+      });
+      tr.addEventListener('dragend', () => {
+        draggedHabitId = null;
+        tr.classList.remove('dragging-row');
+        tbody.querySelectorAll('tr').forEach(r => r.classList.remove('drag-over-row'));
+      });
+      tr.addEventListener('dragover', e => {
+        e.preventDefault();
+        tr.classList.add('drag-over-row');
+      });
+      tr.addEventListener('dragleave', () => tr.classList.remove('drag-over-row'));
+      tr.addEventListener('drop', e => {
+        e.preventDefault();
+        tr.classList.remove('drag-over-row');
+        if (!draggedHabitId || draggedHabitId === habit.id) return;
+        const fromIdx = appData.habits.findIndex(h => h.id === draggedHabitId);
+        const toIdx = appData.habits.findIndex(h => h.id === habit.id);
+        if (fromIdx > -1 && toIdx > -1) {
+          const [moved] = appData.habits.splice(fromIdx, 1);
+          appData.habits.splice(toIdx, 0, moved);
+          saveData();
+          renderAll();
+        }
+      });
+    }
 
     // Sticky Habit Name + Inline Edit + Drag Handle + Active Now + Delete
     const nameTd = document.createElement('td');
-    nameTd.className = `sticky ${stickySide} z-10 ${habit.isActiveNow ? 'bg-indigo-50/90' : 'bg-white'} group-hover:bg-slate-50 px-4 py-3 border-slate-200/80 sticky-col-shadow transition-colors`;
+    nameTd.className = `sticky ${stickySide} z-10 ${habit.isActiveNow ? 'bg-indigo-50/90' : 'bg-white'} group-hover:bg-slate-50 w-[132px] min-w-[132px] max-w-[132px] md:w-auto md:min-w-[270px] md:max-w-none px-2.5 py-2 md:px-4 md:py-3 border-slate-200/80 sticky-col-shadow transition-colors`;
     const descHtml = habit.displayDescription
-      ? `<div class="text-[11px] text-slate-500 leading-relaxed truncate mt-0.5 max-w-[240px]" title="${escapeHtml(habit.displayDescription)}">${escapeHtml(habit.displayDescription)}</div>`
+      ? `<div class="hidden md:block text-[11px] text-slate-500 leading-relaxed truncate mt-0.5 max-w-[240px]" title="${escapeHtml(habit.displayDescription)}">${escapeHtml(habit.displayDescription)}</div>`
       : '';
     const activeBadgeHtml = habit.isActiveNow
-      ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-600 text-white">⚡ ${escapeHtml(t.activeNowBadge)}</span>`
+      ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-indigo-600 text-white">⚡ <span class="hidden md:inline">${escapeHtml(t.activeNowBadge)}</span></span>`
       : '';
     const activeBtnTitle = habit.isActiveNow ? t.unmarkActiveTitle : t.markActiveTitle;
     const activeBtnHtml = habit.canMarkActive
-      ? `<button type="button" data-toggle-active="${escapeHtml(habit.id)}" title="${escapeHtml(activeBtnTitle)}" aria-label="${escapeHtml(activeBtnTitle)}" class="${habit.isActiveNow ? 'bg-indigo-600 text-white border border-indigo-600 opacity-100' : 'opacity-50 group-hover:opacity-100 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-200'} w-7 h-7 inline-flex items-center justify-center rounded-md transition cursor-pointer shrink-0">
+      ? `<button type="button" data-toggle-active="${escapeHtml(habit.id)}" title="${escapeHtml(activeBtnTitle)}" aria-label="${escapeHtml(activeBtnTitle)}" class="${habit.isActiveNow ? 'bg-indigo-600 text-white border border-indigo-600 opacity-100' : 'opacity-75 md:opacity-50 group-hover:opacity-100 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-200'} w-6 h-6 md:w-7 md:h-7 inline-flex items-center justify-center rounded-md transition cursor-pointer shrink-0">
           <svg class="w-3.5 h-3.5" fill="${habit.isActiveNow ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
         </button>`
       : '';
     nameTd.innerHTML = `
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 md:gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="cursor-grab text-slate-300 hover:text-slate-500 font-bold select-none" title="Drag to reorder">⋮⋮</span>
+          <span class="hidden md:inline cursor-grab text-slate-300 hover:text-slate-500 font-bold select-none" title="Drag to reorder">⋮⋮</span>
           <div class="min-w-0">
-            <div data-edit-name="${escapeHtml(habit.id)}" class="text-[13px] font-semibold text-slate-900 leading-snug truncate cursor-pointer hover:text-indigo-600 transition-colors" title="Click to edit">${escapeHtml(habit.displayName)}</div>
+            <div data-edit-name="${escapeHtml(habit.id)}" class="text-xs md:text-[13px] font-semibold text-slate-900 leading-snug truncate cursor-pointer hover:text-indigo-600 transition-colors" title="Click to edit">${escapeHtml(habit.displayName)}</div>
             ${descHtml}
-            <div class="flex flex-wrap items-center gap-1.5 mt-1">
-              <span class="inline-block text-[10px] font-medium px-2 py-0.5 rounded-md border ${badgeClass}">${escapeHtml(habit.categoryName)}</span>
+            <div class="flex flex-wrap items-center gap-1 md:gap-1.5 mt-1">
+              <span class="inline-block text-[10px] font-medium px-1.5 md:px-2 py-0.5 rounded-md border truncate max-w-[104px] md:max-w-none ${badgeClass}">${escapeHtml(habit.categoryName)}</span>
               ${activeBadgeHtml}
             </div>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
           ${activeBtnHtml}
-          <button type="button" data-complete-habit="${escapeHtml(habit.id)}" title="${escapeHtml(t.completeTaskTitle)}" aria-label="${escapeHtml(t.completeTaskTitle)}" class="opacity-60 group-hover:opacity-100 w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition cursor-pointer shrink-0">
+          <button type="button" data-complete-habit="${escapeHtml(habit.id)}" title="${escapeHtml(t.completeTaskTitle)}" aria-label="${escapeHtml(t.completeTaskTitle)}" class="opacity-80 md:opacity-60 group-hover:opacity-100 w-6 h-6 md:w-7 md:h-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition cursor-pointer shrink-0">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </button>
-          <button data-del-habit="${escapeHtml(habit.id)}" title="Delete" aria-label="Delete" class="opacity-0 group-hover:opacity-100 w-7 h-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+          <button data-del-habit="${escapeHtml(habit.id)}" title="Delete" aria-label="Delete" class="opacity-70 md:opacity-0 group-hover:opacity-100 w-6 h-6 md:w-7 md:h-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
@@ -2914,10 +3399,10 @@ function renderMatrixTable(m) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = isChecked
-        ? 'habit-check-btn w-5 h-5 mx-auto rounded-[5px] border bg-indigo-600 border-indigo-600 text-white flex items-center justify-center text-[11px] font-semibold shadow-card cursor-pointer'
+        ? 'habit-check-btn w-6 h-6 md:w-5 md:h-5 mx-auto rounded-[5px] border bg-indigo-600 border-indigo-600 text-white flex items-center justify-center text-[11px] font-semibold shadow-card cursor-pointer'
         : (isToday
-            ? 'habit-check-btn w-5 h-5 mx-auto rounded-[5px] border bg-white border-indigo-300 hover:border-indigo-500 flex items-center justify-center cursor-pointer'
-            : 'habit-check-btn w-5 h-5 mx-auto rounded-[5px] border bg-white border-slate-200 hover:border-slate-400 flex items-center justify-center cursor-pointer');
+            ? 'habit-check-btn w-6 h-6 md:w-5 md:h-5 mx-auto rounded-[5px] border bg-white border-indigo-300 hover:border-indigo-500 flex items-center justify-center cursor-pointer'
+            : 'habit-check-btn w-6 h-6 md:w-5 md:h-5 mx-auto rounded-[5px] border bg-white border-slate-200 hover:border-slate-400 flex items-center justify-center cursor-pointer');
       if (isChecked) {
         btn.innerHTML = '<svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
       }
@@ -2938,6 +3423,11 @@ function renderMatrixTable(m) {
 
     tbody.appendChild(tr);
   });
+
+  // Preserve horizontal scroll position after re-render (prevents snapping back on mobile checkbox tap)
+  if (scrollWrapper && prevScrollLeft !== 0) {
+    scrollWrapper.scrollLeft = prevScrollLeft;
+  }
 
   // Bind inline editing & delete events
   tbody.querySelectorAll('[data-edit-name]').forEach(el => {
@@ -3038,6 +3528,11 @@ function renderAll() {
   const modal = document.getElementById('json-modal-backdrop');
   if (modal && !modal.classList.contains('hidden')) {
     document.getElementById('json-inspector-code').textContent = getFormattedJsonString();
+  }
+
+  const weekPopupModal = document.getElementById('mobile-week-popup-modal');
+  if (weekPopupModal && !weekPopupModal.classList.contains('hidden') && activeWeekPopupIndex !== null) {
+    renderWeekPopupModal(metrics);
   }
 }
 
@@ -3400,4 +3895,152 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     e.target.value = '';
   });
+
+  // Mobile-Only Collapsible Section Arrows (Default Hidden on < 768px; Desktop Always Visible)
+  const setupMobileSectionToggle = ({ btnId, headerId, bodyId, chevronId, displayClass = 'block', extraBodyId = null, extraDisplayClass = 'flex', onExpand = null }) => {
+    const btn = document.getElementById(btnId);
+    const header = headerId ? document.getElementById(headerId) : null;
+    const body = document.getElementById(bodyId);
+    const chevron = document.getElementById(chevronId);
+    const extraBody = extraBodyId ? document.getElementById(extraBodyId) : null;
+    if (!btn || !body) return;
+
+    const doToggle = () => {
+      if (typeof window !== 'undefined' && window.innerWidth >= 768) return;
+      const isHidden = body.classList.contains('hidden');
+      if (isHidden) {
+        body.classList.remove('hidden');
+        body.classList.add(displayClass);
+        if (extraBody) {
+          extraBody.classList.remove('hidden');
+          extraBody.classList.add(extraDisplayClass);
+        }
+        if (chevron) chevron.classList.add('mobile-chevron-open');
+        btn.setAttribute('aria-expanded', 'true');
+        if (typeof onExpand === 'function') onExpand();
+      } else {
+        body.classList.add('hidden');
+        body.classList.remove(displayClass);
+        if (extraBody) {
+          extraBody.classList.add('hidden');
+          extraBody.classList.remove(extraDisplayClass);
+        }
+        if (chevron) chevron.classList.remove('mobile-chevron-open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    };
+
+    btn.addEventListener('click', e => {
+      if (header) e.stopPropagation();
+      doToggle();
+    });
+    if (header) {
+      header.addEventListener('click', () => doToggle());
+    }
+  };
+
+  setupMobileSectionToggle({
+    btnId: 'mobile-toggle-kpi-btn',
+    bodyId: 'kpiSummarySection',
+    chevronId: 'mobile-kpi-chevron',
+    displayClass: 'grid'
+  });
+
+  setupMobileSectionToggle({
+    btnId: 'mobile-toggle-weeks-btn',
+    headerId: 'weekly-breakdown-header',
+    bodyId: 'weeks-cards-grid',
+    chevronId: 'mobile-weeks-chevron',
+    displayClass: 'grid'
+  });
+
+  setupMobileSectionToggle({
+    btnId: 'mobile-toggle-charts-btn',
+    bodyId: 'analyticsChartsSection',
+    chevronId: 'mobile-charts-chevron',
+    displayClass: 'grid',
+    onExpand: () => {
+      const redraw = () => renderCharts(computeMetrics());
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(redraw);
+      else setTimeout(redraw, 16);
+    }
+  });
+
+  setupMobileSectionToggle({
+    btnId: 'mobile-toggle-cats-btn',
+    bodyId: 'mobile-cats-body',
+    chevronId: 'mobile-cats-chevron',
+    displayClass: 'block'
+  });
+
+  setupMobileSectionToggle({
+    btnId: 'mobile-toggle-matrix-btn',
+    headerId: 'matrix-header-toggle-area',
+    bodyId: 'mobile-matrix-body',
+    chevronId: 'mobile-matrix-chevron',
+    displayClass: 'block',
+    extraBodyId: 'matrix-header-actions',
+    extraDisplayClass: 'flex'
+  });
+
+  // Mobile-Only Weeks Drawer Toggle (Shows above tasks and can hide)
+  const toggleMobileWeeksDrawer = () => {
+    const drawer = document.getElementById('mobile-weeks-drawer');
+    if (!drawer) return;
+    setMobileWeeksDrawerOpen(!drawer.classList.contains('drawer-open'));
+  };
+  const mobileWeeksDrawerToggle = document.getElementById('mobile-weeks-drawer-toggle');
+  if (mobileWeeksDrawerToggle) mobileWeeksDrawerToggle.addEventListener('click', toggleMobileWeeksDrawer);
+  const mobileWeeksDrawerChevronBtn = document.getElementById('mobile-weeks-drawer-chevron-btn');
+  if (mobileWeeksDrawerChevronBtn) mobileWeeksDrawerChevronBtn.addEventListener('click', toggleMobileWeeksDrawer);
+  const mobileWeeksDrawerClose = document.getElementById('mobile-weeks-drawer-close');
+  if (mobileWeeksDrawerClose) mobileWeeksDrawerClose.addEventListener('click', () => setMobileWeeksDrawerOpen(false));
+
+  // Clicking the active week pill directly opens the Week Popup Modal
+  const mobileActiveWeekPillBtn = document.getElementById('mobile-active-week-pill');
+  if (mobileActiveWeekPillBtn) {
+    mobileActiveWeekPillBtn.addEventListener('click', () => {
+      const m = computeMetrics();
+      const activeDay = getActiveDayForSelectedMonth(m.daysCount);
+      const { activeWeekIndex } = getOrderedWeeksActiveFirst(m.weeklyStats || [], activeDay);
+      const targetWeekIdx = mobileSelectedWeekIndex !== null ? mobileSelectedWeekIndex : activeWeekIndex;
+      openWeekPopupModal(targetWeekIdx);
+    });
+  }
+
+  // Mobile Week Popup Modal Controls
+  const weekPopupModalEl = document.getElementById('mobile-week-popup-modal');
+  const closeWeekPopupBtn = document.getElementById('close-week-popup-btn');
+  const doneWeekPopupBtn = document.getElementById('week-popup-done-btn');
+  const prevWeekPopupBtn = document.getElementById('week-popup-prev-btn');
+  const nextWeekPopupBtn = document.getElementById('week-popup-next-btn');
+  if (closeWeekPopupBtn) closeWeekPopupBtn.addEventListener('click', closeWeekPopupModal);
+  if (doneWeekPopupBtn) doneWeekPopupBtn.addEventListener('click', closeWeekPopupModal);
+  if (prevWeekPopupBtn) prevWeekPopupBtn.addEventListener('click', () => stepWeekPopup(-1));
+  if (nextWeekPopupBtn) nextWeekPopupBtn.addEventListener('click', () => stepWeekPopup(1));
+  if (weekPopupModalEl) {
+    weekPopupModalEl.addEventListener('click', e => {
+      if (e.target === weekPopupModalEl) closeWeekPopupModal();
+    });
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && weekPopupModalEl && !weekPopupModalEl.classList.contains('hidden')) {
+      closeWeekPopupModal();
+    }
+  });
+
+  // Re-sync charts and table drag mode if viewport crosses mobile <-> desktop breakpoint
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    const desktopMq = window.matchMedia('(min-width: 768px)');
+    const handleViewportChange = () => {
+      const m = computeMetrics();
+      renderMatrixTable(m);
+      if (desktopMq.matches) {
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => renderCharts(m));
+        else renderCharts(m);
+      }
+    };
+    if (typeof desktopMq.addEventListener === 'function') desktopMq.addEventListener('change', handleViewportChange);
+    else if (typeof desktopMq.addListener === 'function') desktopMq.addListener(handleViewportChange);
+  }
 });
