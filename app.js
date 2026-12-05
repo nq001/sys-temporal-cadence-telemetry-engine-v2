@@ -1468,15 +1468,25 @@ function computeBestStreak(daysSet, daysCount) {
   return best;
 }
 
-// Compute all metrics for the active category & month
-function computeMetrics() {
+// Return ALL habits across every category for global analytics (active habits + any completed habit with check-ins this month)
+function getAllAnalyticsHabits(records) {
+  const rec = records || getCurrentMonthRecords();
+  return appData.habits.filter(h => {
+    if (!h.completed) return true;
+    return Array.isArray(rec[h.id]) && rec[h.id].length > 0;
+  });
+}
+
+// Compute all metrics for either global analytics ('all') or the active category filter ('filtered')
+function computeMetrics(options = {}) {
+  const scope = options.scope || 'all';
   const lang = appData.lang;
   const daysCount = getDaysInMonth(appData.selectedYear, appData.selectedMonth);
   const weeks = getMonthWeeks(daysCount, lang);
   const records = getCurrentMonthRecords();
   const prevRecords = appData.monthlyRecords[getPreviousPeriodKey()] || {};
 
-  const filteredHabits = getFilteredHabits();
+  const targetHabits = scope === 'filtered' ? getFilteredHabits() : getAllAnalyticsHabits(records);
   const activeTaskSet = new Set(appData.recommended?.activeTaskIds || []);
 
   let totalTarget = 0;
@@ -1484,7 +1494,7 @@ function computeMetrics() {
   let prevCompleted = 0;
   let maxStreakOverall = 0;
 
-  const habitStats = filteredHabits.map(h => {
+  const habitStats = targetHabits.map(h => {
     const defaultTarget = h.frequency === 'weekly' ? 4 : daysCount;
     const target = Math.min(daysCount, Math.max(1, parseInt(h.target ?? defaultTarget, 10) || defaultTarget));
     const rawDays = Array.isArray(records[h.id]) ? records[h.id].filter(d => d >= 1 && d <= daysCount) : [];
@@ -1524,7 +1534,8 @@ function computeMetrics() {
   const momDiff = adherenceRate - prevRate;
 
   // Daily stats (1..daysCount)
-  const totalHabitsCount = filteredHabits.length;
+  const totalHabitsCount = targetHabits.length;
+  const activeHabitsCount = targetHabits.filter(h => !h.completed).length;
   const dailyStats = [];
   const weekdayTotals = [0, 0, 0, 0, 0, 0, 0];
   const weekdayCounts = [0, 0, 0, 0, 0, 0, 0];
@@ -1566,6 +1577,7 @@ function computeMetrics() {
     daysCount,
     weeks,
     totalHabitsCount,
+    activeHabitsCount,
     totalTarget,
     totalCompleted,
     totalIncomplete,
@@ -2467,7 +2479,7 @@ function renderKPIs(m) {
   const remPct = m.totalTarget > 0 ? Math.max(0, 100 - m.adherenceRate) : 0;
   document.getElementById('kpi3-sub').textContent = t.kpi3Sub(remPct);
 
-  document.getElementById('kpi4-val').textContent = m.totalHabitsCount;
+  document.getElementById('kpi4-val').textContent = m.activeHabitsCount ?? m.totalHabitsCount;
   document.getElementById('kpi4-streak').textContent = `${m.maxStreakOverall} 🔥`;
 }
 
@@ -2640,12 +2652,17 @@ function renderCharts(m) {
   });
 
   // Chart 5: Habit Breakdown Horizontal Stacked Bar (#4F46E5 vs #E2E8F0)
+  const stackedWrap = document.getElementById('habits-stacked-chart-wrap');
+  if (stackedWrap) {
+    const computedHeight = Math.max(288, m.topHabits.length * 28);
+    stackedWrap.style.height = `${computedHeight}px`;
+  }
   const c5Ctx = document.getElementById('habitsStackedChart').getContext('2d');
   if (habitsStackedChart) habitsStackedChart.destroy();
   habitsStackedChart = new Chart(c5Ctx, {
     type: 'bar',
     data: {
-      labels: m.topHabits.map(h => h.displayName),
+      labels: m.topHabits.map(h => h.displayName.length > 26 ? `${h.displayName.slice(0, 25)}…` : h.displayName),
       datasets: [
         { label: t.completed, data: m.topHabits.map(h => h.completed), backgroundColor: '#4F46E5', borderRadius: 3, barPercentage: 0.62 },
         { label: t.incomplete, data: m.topHabits.map(h => h.incomplete), backgroundColor: '#E2E8F0', borderRadius: 3, barPercentage: 0.62 }
@@ -2655,10 +2672,20 @@ function renderCharts(m) {
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: items => {
+              const idx = items && items[0] ? items[0].dataIndex : -1;
+              return idx >= 0 && m.topHabits[idx] ? m.topHabits[idx].displayName : '';
+            }
+          }
+        }
+      },
       scales: {
         x: { stacked: true, grid: { color: '#F1F5F9' }, border: { display: false }, ticks: { color: '#94A3B8', precision: 0, font: { size: 11 } } },
-        y: { stacked: true, grid: { display: false }, ticks: { color: '#334155', font: { size: 11, weight: '500' } } }
+        y: { stacked: true, grid: { display: false }, ticks: { autoSkip: false, color: '#334155', font: { size: 11, weight: '500' } } }
       }
     }
   });
@@ -2723,7 +2750,7 @@ function renderMatrixPagination(totalItems, startIdx, endIdx, totalPages) {
     const target = Math.min(totalPages, Math.max(1, page));
     if (target === matrixCurrentPage) return;
     matrixCurrentPage = target;
-    renderMatrixTable(computeMetrics());
+    renderMatrixTable(computeMetrics({ scope: 'filtered' }));
   };
 
   const makeNavBtn = (isNext) => {
@@ -2809,7 +2836,7 @@ function openWeekPopupModal(weekIndex) {
   mobileSelectedWeekIndex = Number(weekIndex);
   const modal = document.getElementById('mobile-week-popup-modal');
   if (!modal) return;
-  const m = computeMetrics();
+  const m = computeMetrics({ scope: 'filtered' });
   renderWeekPopupModal(m);
   modal.classList.remove('hidden');
   scrollMatrixToWeek(activeWeekPopupIndex);
@@ -2822,7 +2849,7 @@ function closeWeekPopupModal() {
 }
 
 function stepWeekPopup(direction) {
-  const m = computeMetrics();
+  const m = computeMetrics({ scope: 'filtered' });
   const activeDay = getActiveDayForSelectedMonth(m.daysCount);
   const { orderedWeeks } = getOrderedWeeksActiveFirst(m.weeklyStats, activeDay);
   if (!orderedWeeks.length) return;
@@ -3518,12 +3545,16 @@ function renderAll() {
   const daysCount = getDaysInMonth(appData.selectedYear, appData.selectedMonth);
   applyLanguageTexts(daysCount);
   renderCategories();
-  const metrics = computeMetrics();
-  renderKPIs(metrics);
-  renderWeeklyCards(metrics);
-  renderCharts(metrics);
-  renderTopHabits(metrics);
-  renderMatrixTable(metrics);
+  // Analytics (KPIs, Weekly Breakdown, and all 6 Analytics Cards/Charts) ALWAYS reflect ALL habits across every category
+  const analyticsMetrics = computeMetrics({ scope: 'all' });
+  renderKPIs(analyticsMetrics);
+  renderWeeklyCards(analyticsMetrics);
+  renderCharts(analyticsMetrics);
+  renderTopHabits(analyticsMetrics);
+
+  // Daily Habits Matrix & Mobile Week Popup stay scoped to the currently selected category
+  const matrixMetrics = computeMetrics({ scope: 'filtered' });
+  renderMatrixTable(matrixMetrics);
 
   const modal = document.getElementById('json-modal-backdrop');
   if (modal && !modal.classList.contains('hidden')) {
@@ -3532,7 +3563,7 @@ function renderAll() {
 
   const weekPopupModal = document.getElementById('mobile-week-popup-modal');
   if (weekPopupModal && !weekPopupModal.classList.contains('hidden') && activeWeekPopupIndex !== null) {
-    renderWeekPopupModal(metrics);
+    renderWeekPopupModal(matrixMetrics);
   }
 }
 
@@ -3960,7 +3991,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     chevronId: 'mobile-charts-chevron',
     displayClass: 'grid',
     onExpand: () => {
-      const redraw = () => renderCharts(computeMetrics());
+      const redraw = () => renderCharts(computeMetrics({ scope: 'all' }));
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(redraw);
       else setTimeout(redraw, 16);
     }
@@ -4000,7 +4031,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const mobileActiveWeekPillBtn = document.getElementById('mobile-active-week-pill');
   if (mobileActiveWeekPillBtn) {
     mobileActiveWeekPillBtn.addEventListener('click', () => {
-      const m = computeMetrics();
+      const m = computeMetrics({ scope: 'filtered' });
       const activeDay = getActiveDayForSelectedMonth(m.daysCount);
       const { activeWeekIndex } = getOrderedWeeksActiveFirst(m.weeklyStats || [], activeDay);
       const targetWeekIdx = mobileSelectedWeekIndex !== null ? mobileSelectedWeekIndex : activeWeekIndex;
@@ -4033,11 +4064,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     const desktopMq = window.matchMedia('(min-width: 768px)');
     const handleViewportChange = () => {
-      const m = computeMetrics();
-      renderMatrixTable(m);
+      renderMatrixTable(computeMetrics({ scope: 'filtered' }));
       if (desktopMq.matches) {
-        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => renderCharts(m));
-        else renderCharts(m);
+        const analyticsM = computeMetrics({ scope: 'all' });
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => renderCharts(analyticsM));
+        else renderCharts(analyticsM);
       }
     };
     if (typeof desktopMq.addEventListener === 'function') desktopMq.addEventListener('change', handleViewportChange);

@@ -365,8 +365,10 @@
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200"></span><span id="leg-c5-undone">Incomplete</span></span>
             </div>
           </div>
-          <div class="h-72 w-full relative">
-            <canvas id="habitsStackedChart"></canvas>
+          <div class="max-h-72 w-full overflow-y-auto pe-1">
+            <div id="habits-stacked-chart-wrap" class="w-full relative" style="height: 288px;">
+              <canvas id="habitsStackedChart"></canvas>
+            </div>
           </div>
         </div>
 
