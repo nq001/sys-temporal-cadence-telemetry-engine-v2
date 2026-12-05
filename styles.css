@@ -73,3 +73,49 @@ html[dir="rtl"] .sticky-col-shadow {
 html[dir="rtl"] .completed-drawer.drawer-closed {
   transform: translateX(-100%);
 }
+
+/* Mobile-Only Collapsible Section Arrows & Touch-Friendly Matrix Scrolling */
+.mobile-section-chevron {
+  transition: transform 0.2s ease;
+}
+.mobile-section-chevron.mobile-chevron-open {
+  transform: rotate(180deg);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (max-width: 767px) {
+  #matrix-scroll-wrapper {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+    max-width: 100%;
+  }
+
+  #habits-matrix-table .habit-check-btn {
+    touch-action: manipulation;
+  }
+
+  /* Mobile-Only Slide-Down Weeks Drawer Above Tasks */
+  .mobile-weeks-drawer-shell {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+    transition: grid-template-rows 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  }
+  .mobile-weeks-drawer-shell.drawer-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .mobile-weeks-drawer-inner {
+    overflow: hidden;
+  }
+}
