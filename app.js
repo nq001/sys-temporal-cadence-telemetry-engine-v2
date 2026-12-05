@@ -8,6 +8,7 @@ const DATA_FILE_URL = './habits_data.json';
 const STORAGE_KEY = 'aqua_habit_dash_cache_v4';
 const BASE_HASH_KEY = 'aqua_habit_dash_base_hash_v4';
 const RECOMMENDED_CACHE_KEY = 'aqua_habit_dash_recommended_v2';
+const TOMBSTONES_KEY = 'aqua_habit_dash_deleted_v1';
 const RECOMMENDED_DEFAULT_COUNT = 10;
 
 const I18N = {
@@ -948,6 +949,7 @@ function toggleHabitCompleted(habitId) {
 }
 
 function deleteHabitById(habitId) {
+  recordDeletedHabitIds([habitId]);
   appData.habits = appData.habits.filter(h => h.id !== habitId);
   Object.keys(appData.monthlyRecords).forEach(k => delete appData.monthlyRecords[k][habitId]);
   if (appData.recommended) {
@@ -999,6 +1001,151 @@ function toggleActiveTask(habitId) {
   renderAll();
 }
 
+function getDeletedTombstones() {
+  try {
+    const raw = localStorage.getItem(TOMBSTONES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        habitIds: Array.isArray(parsed.habitIds) ? parsed.habitIds.map(String) : [],
+        categoryIds: Array.isArray(parsed.categoryIds) ? parsed.categoryIds.map(String) : []
+      };
+    }
+  } catch (_) {}
+  return { habitIds: [], categoryIds: [] };
+}
+
+function saveDeletedTombstones(tombstones) {
+  try {
+    localStorage.setItem(TOMBSTONES_KEY, JSON.stringify({
+      habitIds: [...new Set(tombstones.habitIds || [])],
+      categoryIds: [...new Set(tombstones.categoryIds || [])]
+    }));
+  } catch (_) {}
+}
+
+function recordDeletedHabitIds(ids) {
+  if (!Array.isArray(ids) || ids.length === 0) return;
+  const tomb = getDeletedTombstones();
+  tomb.habitIds = [...new Set([...tomb.habitIds, ...ids.map(String)])];
+  saveDeletedTombstones(tomb);
+}
+
+function recordDeletedCategoryId(catId) {
+  if (!catId) return;
+  const tomb = getDeletedTombstones();
+  tomb.categoryIds = [...new Set([...tomb.categoryIds, String(catId)])];
+  saveDeletedTombstones(tomb);
+}
+
+function clearDeletedTombstones() {
+  try {
+    localStorage.removeItem(TOMBSTONES_KEY);
+  } catch (_) {}
+}
+
+function mergeRemoteAndLocalData(remoteData, localData) {
+  const tomb = getDeletedTombstones();
+  const delCatSet = new Set(tomb.categoryIds);
+  const delHabitSet = new Set(tomb.habitIds);
+
+  // 1. Merge Categories: remote (minus deleted) + local updates + newly added local categories
+  const localCatById = new Map((localData.categories || []).map(c => [c.id, c]));
+  const mergedCategories = [];
+  const seenCatIds = new Set();
+
+  (remoteData.categories || []).forEach(rc => {
+    if (delCatSet.has(rc.id)) return;
+    const lc = localCatById.get(rc.id);
+    mergedCategories.push(lc ? { ...rc, ...lc } : { ...rc });
+    seenCatIds.add(rc.id);
+  });
+
+  (localData.categories || []).forEach(lc => {
+    if (delCatSet.has(lc.id) || seenCatIds.has(lc.id)) return;
+    mergedCategories.push({ ...lc });
+    seenCatIds.add(lc.id);
+  });
+
+  // 2. Merge Habits: remote (minus deleted) + local edits/completions + newly added local habits
+  const localHabitById = new Map((localData.habits || []).map(h => [h.id, h]));
+  const mergedHabits = [];
+  const seenHabitIds = new Set();
+
+  (remoteData.habits || []).forEach(rh => {
+    if (delHabitSet.has(rh.id) || delCatSet.has(rh.categoryId)) return;
+    const lh = localHabitById.get(rh.id);
+    mergedHabits.push(lh ? { ...rh, ...lh } : { ...rh });
+    seenHabitIds.add(rh.id);
+  });
+
+  (localData.habits || []).forEach(lh => {
+    if (delHabitSet.has(lh.id) || delCatSet.has(lh.categoryId) || seenHabitIds.has(lh.id)) return;
+    mergedHabits.push({ ...lh });
+    seenHabitIds.add(lh.id);
+  });
+
+  // 3. Merge Monthly Records: keep local check-ins/edits while importing any new remote period/habit records
+  const mergedRecords = {};
+  const allPeriods = new Set([
+    ...Object.keys(remoteData.monthlyRecords || {}),
+    ...Object.keys(localData.monthlyRecords || {})
+  ]);
+
+  allPeriods.forEach(period => {
+    const rMonth = (remoteData.monthlyRecords && remoteData.monthlyRecords[period]) || {};
+    const lMonth = (localData.monthlyRecords && localData.monthlyRecords[period]) || {};
+    const outMonth = {};
+
+    Object.entries(rMonth).forEach(([hid, days]) => {
+      if (seenHabitIds.has(hid) && Array.isArray(days) && days.length > 0) {
+        outMonth[hid] = [...days];
+      }
+    });
+    Object.entries(lMonth).forEach(([hid, days]) => {
+      if (!seenHabitIds.has(hid)) return;
+      if (Array.isArray(days) && days.length > 0) {
+        outMonth[hid] = [...days];
+      } else {
+        delete outMonth[hid];
+      }
+    });
+
+    if (Object.keys(outMonth).length > 0) {
+      mergedRecords[period] = outMonth;
+    }
+  });
+
+  // 4. Preserve user's active view & preferences while picking up updated meta (like cycleStartDate / version)
+  let selectedCategory = localData.selectedCategory || remoteData.selectedCategory || 'all';
+  if (selectedCategory !== 'all' && selectedCategory !== 'recommended' && !seenCatIds.has(selectedCategory)) {
+    selectedCategory = 'all';
+  }
+
+  return {
+    meta: {
+      ...remoteData.meta,
+      ...localData.meta,
+      version: Math.max(remoteData.meta?.version || 1, localData.meta?.version || 1),
+      cycleStartDate: remoteData.meta?.cycleStartDate || localData.meta?.cycleStartDate,
+      defaultYear: parseInt(localData.selectedYear || remoteData.selectedYear, 10),
+      defaultMonth: parseInt(localData.selectedMonth || remoteData.selectedMonth, 10),
+      language: localData.lang || remoteData.lang,
+      selectedCategory
+    },
+    lang: localData.lang || remoteData.lang,
+    selectedYear: localData.selectedYear || remoteData.selectedYear,
+    selectedMonth: localData.selectedMonth || remoteData.selectedMonth,
+    selectedCategory,
+    allCategoryMeta: localData.allCategoryMeta || remoteData.allCategoryMeta,
+    categories: mergedCategories,
+    habits: mergedHabits,
+    recommended: localData.recommended || remoteData.recommended,
+    monthlyRecords: mergedRecords,
+    extraRootFields: { ...(remoteData.extraRootFields || {}), ...(localData.extraRootFields || {}) }
+  };
+}
+
 async function loadDataFromJsonSource({ forceRemote = false } = {}) {
   try {
     const res = await fetch(`${DATA_FILE_URL}?t=${Date.now()}`, { cache: 'no-store' });
@@ -1008,29 +1155,48 @@ async function loadDataFromJsonSource({ forceRemote = false } = {}) {
     const remoteHash = computeSimpleHash(rawText);
     const storedHash = localStorage.getItem(BASE_HASH_KEY);
     const cachedRaw = localStorage.getItem(STORAGE_KEY);
+    const remoteData = normalizeJsonData(parsed);
 
-    if (forceRemote || !cachedRaw || storedHash !== remoteHash) {
-      appData = normalizeJsonData(parsed);
+    const hasLocalState = Boolean(cachedRaw) || (hasUnsavedChanges && appData && (appData.habits.length > 0 || appData.categories.length > 0));
+
+    if (hasLocalState) {
+      try {
+        const localData = cachedRaw ? normalizeJsonData(JSON.parse(cachedRaw)) : appData;
+        if (forceRemote || storedHash !== remoteHash) {
+          // Merge fresh habits_data.json WITH all locally added/edited tasks, categories, and check-ins
+          appData = mergeRemoteAndLocalData(remoteData, localData);
+          localStorage.setItem(BASE_HASH_KEY, remoteHash);
+          localStorage.setItem(STORAGE_KEY, getFormattedJsonString());
+        } else {
+          // Same base JSON: keep all locally saved tasks & edits intact
+          appData = localData;
+        }
+        dataSourceState = 'cached-edits';
+        hasUnsavedChanges = true;
+      } catch (_) {
+        appData = remoteData;
+        localStorage.setItem(BASE_HASH_KEY, remoteHash);
+        localStorage.removeItem(STORAGE_KEY);
+        dataSourceState = 'json';
+        hasUnsavedChanges = false;
+      }
+    } else {
+      appData = remoteData;
       localStorage.setItem(BASE_HASH_KEY, remoteHash);
-      localStorage.removeItem(STORAGE_KEY);
-      if (forceRemote || storedHash !== remoteHash) {
+      if (storedHash !== remoteHash) {
         localStorage.removeItem(RECOMMENDED_CACHE_KEY);
       }
       dataSourceState = 'json';
       hasUnsavedChanges = false;
-    } else {
-      appData = normalizeJsonData(JSON.parse(cachedRaw));
-      dataSourceState = 'cached-edits';
-      hasUnsavedChanges = true;
     }
 
-    syncRecommendedForToday({ hydrateFromCache: !forceRemote && storedHash === remoteHash });
+    syncRecommendedForToday({ hydrateFromCache: hasUnsavedChanges || storedHash === remoteHash });
     hideFileProtocolBanner();
     return true;
   } catch (err) {
     console.warn('Could not fetch ./habits_data.json:', err);
     const cachedRaw = localStorage.getItem(STORAGE_KEY);
-    if (cachedRaw && !forceRemote) {
+    if (cachedRaw) {
       try {
         appData = normalizeJsonData(JSON.parse(cachedRaw));
         dataSourceState = 'cached-edits';
@@ -1150,6 +1316,7 @@ async function writeToLinkedJsonFile() {
     await writable.close();
     localStorage.setItem(BASE_HASH_KEY, computeSimpleHash(content));
     localStorage.removeItem(STORAGE_KEY);
+    clearDeletedTombstones();
     hasUnsavedChanges = false;
     dataSourceState = 'linked';
     updateSyncStatusUI('synced');
@@ -1216,6 +1383,7 @@ function importJsonContent(rawText, { fromLinkedFile = false } = {}) {
     if (fromLinkedFile) {
       localStorage.setItem(BASE_HASH_KEY, computeSimpleHash(rawText));
       localStorage.removeItem(STORAGE_KEY);
+      clearDeletedTombstones();
       hasUnsavedChanges = false;
     } else {
       saveData();
@@ -1659,6 +1827,8 @@ function deleteCategoryCascade(catId) {
     .filter(h => h.categoryId === catId)
     .map(h => h.id);
   const removedSet = new Set(removedHabitIds);
+  recordDeletedCategoryId(catId);
+  recordDeletedHabitIds(removedHabitIds);
 
   // Remove category & all tasks belonging to it
   appData.categories = appData.categories.filter(c => c.id !== catId);
@@ -2879,12 +3049,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('banner-open-json-btn').addEventListener('click', openJsonFile);
   document.getElementById('banner-dismiss-btn').addEventListener('click', hideFileProtocolBanner);
 
-  // Reload directly from ./habits_data.json
+  // Reload from linked JSON file or merge latest ./habits_data.json while preserving all saved tasks & edits
   document.getElementById('reload-json-btn').addEventListener('click', async () => {
-    fileHandle = null;
+    const t = I18N[appData.lang];
+    if (fileHandle) {
+      try {
+        const file = await fileHandle.getFile();
+        const text = await file.text();
+        const fileData = normalizeJsonData(JSON.parse(text));
+        appData = mergeRemoteAndLocalData(fileData, appData);
+        syncRecommendedForToday({ hydrateFromCache: false });
+        await writeToLinkedJsonFile();
+        renderAll();
+        showToast(t.toastReloaded, 'dark');
+        return;
+      } catch (err) {
+        fileHandle = null;
+      }
+    }
     const ok = await loadDataFromJsonSource({ forceRemote: true });
     renderAll();
-    const t = I18N[appData.lang];
     showToast(ok ? t.toastReloaded : t.toastReloadFailed, ok ? 'dark' : 'warn');
   });
 
