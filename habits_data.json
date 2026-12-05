@@ -4,11 +4,440 @@
     "defaultYear": 2026,
     "defaultMonth": 12,
     "language": "ar",
-    "updatedAt": ""
+    "selectedCategory": "all",
+    "updatedAt": "2026-12-05T07:30:00.000Z"
   },
   "categories": [
-    { "id": "all", "nameAr": "الكل", "nameEn": "All" }
+    {
+      "id": "all",
+      "nameAr": "الكل",
+      "nameEn": "All"
+    },
+    {
+      "id": "cat_worship",
+      "nameAr": "الروتين اليومي والعبادات",
+      "nameEn": "Daily Routine & Worship"
+    },
+    {
+      "id": "cat_projects",
+      "nameAr": "المشروع النشط والتقنيات الأساسية",
+      "nameEn": "Active Project & Core Stack"
+    },
+    {
+      "id": "cat_architecture",
+      "nameAr": "معمارية الباك إند وتصميم الأنظمة",
+      "nameEn": "Backend Architecture & System Design"
+    },
+    {
+      "id": "cat_production",
+      "nameAr": "موثوقية الإنتاج وإدارة الحوادث",
+      "nameEn": "Production Reliability & Incident Response"
+    },
+    {
+      "id": "cat_business",
+      "nameAr": "الأعمال والمنتج والجودة والتحليلات",
+      "nameEn": "Business, Product, QA & Analytics"
+    },
+    {
+      "id": "cat_learning",
+      "nameAr": "نظام التعلم والإنجليزية والنمو المهني",
+      "nameEn": "Learning System, English & Career Growth"
+    }
   ],
-  "habits": [],
+  "habits": [
+    {
+      "id": "h_morning_adhkar",
+      "nameAr": "أذكار الصباح",
+      "nameEn": "Morning Adhkar",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "countGoal": "173 / 173",
+      "descriptionAr": "إتمام أذكار الصباح اليومية (173 / 173)",
+      "descriptionEn": "Complete daily morning remembrance (173 / 173)"
+    },
+    {
+      "id": "h_evening_adhkar",
+      "nameAr": "أذكار المساء",
+      "nameEn": "Evening Adhkar",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "descriptionAr": "إتمام أذكار المساء اليومية",
+      "descriptionEn": "Complete daily evening remembrance"
+    },
+    {
+      "id": "h_sleep_adhkar",
+      "nameAr": "أذكار النوم",
+      "nameEn": "Sleep Adhkar",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "descriptionAr": "إتمام أذكار النوم قبل النوم",
+      "descriptionEn": "Complete bedtime remembrance"
+    },
+    {
+      "id": "h_duha_prayer",
+      "nameAr": "صلاة الضحى",
+      "nameEn": "Duha Prayer",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "countGoal": "1 / 1",
+      "descriptionAr": "أداء صلاة الضحى يومياً (1 / 1)",
+      "descriptionEn": "Perform daily Duha prayer (1 / 1)"
+    },
+    {
+      "id": "h_qiyam_al_layl",
+      "nameAr": "قيام الليل",
+      "nameEn": "Qiyam al-Layl",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "countGoal": "1 / 1",
+      "descriptionAr": "أداء صلاة قيام الليل (1 / 1)",
+      "descriptionEn": "Perform night prayer (1 / 1)"
+    },
+    {
+      "id": "h_daily_khatmah",
+      "nameAr": "الختمة",
+      "nameEn": "Daily Quran Khatmah Portion",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "descriptionAr": "إتمام الورد اليومي من ختمة القرآن",
+      "descriptionEn": "Complete daily Quran reading portion"
+    },
+    {
+      "id": "h_surah_al_kahf",
+      "nameAr": "سورة الكهف",
+      "nameEn": "Surah Al-Kahf",
+      "categoryId": "cat_worship",
+      "target": 4,
+      "frequency": "weekly",
+      "descriptionAr": "قراءة سورة الكهف",
+      "descriptionEn": "Read Surah Al-Kahf"
+    },
+    {
+      "id": "h_surah_qaf",
+      "nameAr": "سورة ق",
+      "nameEn": "Surah Qaf",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "descriptionAr": "قراءة الورد اليومي من سورة ق",
+      "descriptionEn": "Read daily portion of Surah Qaf"
+    },
+    {
+      "id": "h_surah_yasin",
+      "nameAr": "سورة يس",
+      "nameEn": "Surah Ya-Sin",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "descriptionAr": "قراءة الورد اليومي من سورة يس",
+      "descriptionEn": "Read daily portion of Surah Ya-Sin"
+    },
+    {
+      "id": "h_surah_al_waqiah",
+      "nameAr": "سورة الواقعة",
+      "nameEn": "Surah Al-Waqi'ah",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "descriptionAr": "قراءة الورد اليومي من سورة الواقعة",
+      "descriptionEn": "Read daily portion of Surah Al-Waqi'ah"
+    },
+    {
+      "id": "h_surah_ar_rahman",
+      "nameAr": "سورة الرحمن",
+      "nameEn": "Surah Ar-Rahman",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "descriptionAr": "قراءة الورد اليومي من سورة الرحمن",
+      "descriptionEn": "Read daily portion of Surah Ar-Rahman"
+    },
+    {
+      "id": "h_surah_ad_dukhan",
+      "nameAr": "سورة الدخان",
+      "nameEn": "Surah Ad-Dukhan",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "descriptionAr": "قراءة الورد اليومي من سورة الدخان",
+      "descriptionEn": "Read daily portion of Surah Ad-Dukhan"
+    },
+    {
+      "id": "h_surah_al_mulk",
+      "nameAr": "سورة الملك",
+      "nameEn": "Surah Al-Mulk",
+      "categoryId": "cat_worship",
+      "target": 30,
+      "frequency": "daily",
+      "descriptionAr": "قراءة الورد اليومي من سورة الملك",
+      "descriptionEn": "Read daily portion of Surah Al-Mulk"
+    },
+    {
+      "id": "h_geopano_project",
+      "nameAr": "العمل على مشروع GeoPano",
+      "nameEn": "Work on GeoPano Project",
+      "categoryId": "cat_projects",
+      "target": 20,
+      "frequency": "daily",
+      "descriptionAr": "بناء وإطلاق المرحلة التالية الملموسة في مشروع GeoPano",
+      "descriptionEn": "Build and ship the next concrete milestone on GeoPano"
+    },
+    {
+      "id": "h_single_project_focus",
+      "nameAr": "التركيز على مشروع واحد فقط",
+      "nameEn": "Work on One Project (Single-Project Focus)",
+      "categoryId": "cat_projects",
+      "target": 24,
+      "frequency": "daily",
+      "descriptionAr": "الالتزام بمشروع نشط واحد لكل سبرنت وتأجيل الأفكار الأخرى في Backlog",
+      "descriptionEn": "Commit exclusively to one active build per sprint and park other ideas in a backlog"
+    },
+    {
+      "id": "h_nestjs_pg_tradeoffs",
+      "nameAr": "مزايا وعيوب NestJS و PostgreSQL و Full Stack",
+      "nameEn": "Pros & Cons of NestJS, PostgreSQL & Full Stack",
+      "categoryId": "cat_projects",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "توثيق نقاط القوة والضعف والمفاضلات بين NestJS و PostgreSQL والأدوات المساندة",
+      "descriptionEn": "Document strengths, weaknesses, and trade-offs across NestJS, PostgreSQL, and supporting tools"
+    },
+    {
+      "id": "h_eager_lazy_loading",
+      "nameAr": "التحميل الفوري والكسول (Eager & Lazy Loading)",
+      "nameEn": "Eager and Lazy Loading End-to-End",
+      "categoryId": "cat_projects",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "تتبع وتحسين تحميل العلاقات واستعلامات ORM واستجابات API من قاعدة البيانات إلى الاستجابة",
+      "descriptionEn": "Trace and optimize relation loading, ORM queries, and API payloads from database to response"
+    },
+    {
+      "id": "h_github_projects_review",
+      "nameAr": "مراجعة مشاريع GitHub",
+      "nameEn": "GitHub Projects Review",
+      "categoryId": "cat_projects",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "مراجعة المستودعات الحالية من حيث جودة الكود والتوثيق ونظافة الـ commits والجاهزية",
+      "descriptionEn": "Audit existing GitHub repositories for code quality, documentation, commit hygiene, and readiness"
+    },
+    {
+      "id": "h_caching_all_things",
+      "nameAr": "التخزين المؤقت الشامل (Caching All Things)",
+      "nameEn": "Caching All Things",
+      "categoryId": "cat_architecture",
+      "target": 10,
+      "frequency": "custom",
+      "descriptionAr": "إتقان طبقات التخزين المؤقت (الذاكرة، Redis، HTTP/CDN) و TTL واستراتيجيات الإبطال",
+      "descriptionEn": "Master caching layers (in-memory, Redis, HTTP/CDN), TTLs, eviction, and cache invalidation strategies"
+    },
+    {
+      "id": "h_queues",
+      "nameAr": "قوائم الانتظار (Queues)",
+      "nameEn": "Queues",
+      "categoryId": "cat_architecture",
+      "target": 10,
+      "frequency": "custom",
+      "descriptionAr": "تطبيق ومقارنة قوائم الرسائل والعمال الخلفيين وإعادة المحاولة و Dead-Letter Queues",
+      "descriptionEn": "Implement and compare message queues, background workers, retries, backoff, and dead-letter queues"
+    },
+    {
+      "id": "h_event_driven_architectures",
+      "nameAr": "المعماريات (Event-Driven وغيرها)",
+      "nameEn": "Architectures (Event-Driven, etc.)",
+      "categoryId": "cat_architecture",
+      "target": 10,
+      "frequency": "custom",
+      "descriptionAr": "دراسة ومقارنة Event-Driven و Pub/Sub و Modular Monoliths و Microservices",
+      "descriptionEn": "Study and compare event-driven architecture, pub/sub, modular monoliths, and microservices"
+    },
+    {
+      "id": "h_system_design_all_cases",
+      "nameAr": "تصميم الأنظمة — جميع الحالات",
+      "nameEn": "System Design — All Cases",
+      "categoryId": "cat_architecture",
+      "target": 12,
+      "frequency": "custom",
+      "descriptionAr": "التدرب على تصميم الأنظمة للسيناريوهات الواقعية (قراءة عالية، كتابة عالية، وقت حقيقي، تخزين موزع)",
+      "descriptionEn": "Practice end-to-end system design across core real-world scenarios (high read, high write, real-time, distributed storage)"
+    },
+    {
+      "id": "h_scale_reduce_system_design",
+      "nameAr": "توسيع وتقليص الأنظمة وكتابة الخطط",
+      "nameEn": "Scale and Reduce System Design & Write Plans",
+      "categoryId": "cat_architecture",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "كتابة خطط معمارية عملية لتوسيع الأنظمة وتقليصها لخفض التكاليف",
+      "descriptionEn": "Write concrete architectural plans for both scaling systems up/out and scaling down to cut costs"
+    },
+    {
+      "id": "h_small_vs_large_business",
+      "nameAr": "أنظمة الشركات الصغيرة مقابل الكبيرة",
+      "nameEn": "Small vs. Large Business Systems (What, When, How)",
+      "categoryId": "cat_architecture",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "تحديد المعمارية والأدوات المناسبة للشركات الصغيرة مقابل الكبرى ومتى وكيف يتم التحول",
+      "descriptionEn": "Define architecture and tools for small businesses vs large enterprises, when to switch, and how to execute"
+    },
+    {
+      "id": "h_production_cases_live",
+      "nameAr": "التعامل مع حالات الإنتاج مباشرة",
+      "nameEn": "Deal with Production Cases Live",
+      "categoryId": "cat_production",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "التدرب على التعامل الهادئ مع حوادث الإنتاج الحية تحت الضغط",
+      "descriptionEn": "Practice handling live production incidents calmly under real-time pressure"
+    },
+    {
+      "id": "h_production_problem_solving",
+      "nameAr": "تقنيات حل مشاكل الإنتاج",
+      "nameEn": "Techniques to Solve Problems in Production",
+      "categoryId": "cat_production",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "بناء أدوات التشخيص (Logs, Metrics, Traces, Query Profiling, Rollbacks) لتحليل الأسباب الجذرية",
+      "descriptionEn": "Build a diagnostic toolkit (logs, metrics, traces, query profiling, rollbacks) for live root-cause analysis"
+    },
+    {
+      "id": "h_mitigation_vs_longterm",
+      "nameAr": "حلول الاحتواء والحلول طويلة المدى",
+      "nameEn": "Mitigation Solutions & Long-Term Solutions",
+      "categoryId": "cat_production",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "الفصل بين الاحتواء السريع للحوادث والإصلاحات الجذرية الدائمة",
+      "descriptionEn": "Separate fast incident containment/mitigation from permanent structural fixes"
+    },
+    {
+      "id": "h_business_cases_domains",
+      "nameAr": "حالات الأعمال والمجالات (Domains)",
+      "nameEn": "Business Cases and Domains",
+      "categoryId": "cat_business",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "ربط مجالات البرمجيات الشائعة (Fintech, SaaS, Logistics, Marketplaces, E-commerce) بتدفقاتها التقنية",
+      "descriptionEn": "Map common software domains (fintech, SaaS, logistics, marketplaces, e-commerce) to technical workflows"
+    },
+    {
+      "id": "h_business_models",
+      "nameAr": "نماذج الأعمال (B2B, B2C, B2G)",
+      "nameEn": "Business Models (B2B, B2C, B2G, etc.)",
+      "categoryId": "cat_business",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "تحليل تأثير نماذج B2B و B2C و B2G على Multi-tenancy والفوترة والصلاحيات و SLAs",
+      "descriptionEn": "Analyze how B2B, B2C, and B2G models impact multi-tenancy, billing, permissions, and SLAs"
+    },
+    {
+      "id": "h_backend_creative",
+      "nameAr": "إبداع في الباك إند (Backend Creative)",
+      "nameEn": "Backend Creative",
+      "categoryId": "cat_business",
+      "target": 10,
+      "frequency": "custom",
+      "descriptionAr": "تصميم حلول باك إند ذكية وأتمتة وأدوات مطورين تتجاوز عمليات CRUD التقليدية",
+      "descriptionEn": "Design clever, high-leverage backend solutions, automations, and developer tooling beyond standard CRUD"
+    },
+    {
+      "id": "h_product_mentality",
+      "nameAr": "عقلية المنتج (Product Mentality)",
+      "nameEn": "Product Mentality",
+      "categoryId": "cat_business",
+      "target": 12,
+      "frequency": "custom",
+      "descriptionAr": "تقييم كل ميزة من منظور المستخدم والتركيز على حل المشكلات والأثر التجاري",
+      "descriptionEn": "Evaluate every feature from the user's perspective—focusing on problem-solving and business impact"
+    },
+    {
+      "id": "h_qa_tester_mindset",
+      "nameAr": "عقلية وممارسات اختبار الجودة (QA)",
+      "nameEn": "QA Tester Mindset & Practices",
+      "categoryId": "cat_business",
+      "target": 10,
+      "frequency": "custom",
+      "descriptionAr": "تصميم حالات الاختبار وفحص الحالات الحدية وأتمتة التحقق قبل إطلاق الميزات",
+      "descriptionEn": "Design test cases, edge-case checks, and automated validation workflows before shipping features"
+    },
+    {
+      "id": "h_analytics_data",
+      "nameAr": "بيانات التحليلات (Analytics Data)",
+      "nameEn": "Analytics Data",
+      "categoryId": "cat_business",
+      "target": 8,
+      "frequency": "custom",
+      "descriptionAr": "تحديد وجمع وتحليل مؤشرات المنتج والنظام لتوجيه القرارات الهندسية والتجارية",
+      "descriptionEn": "Define, collect, and analyze key product and system metrics to guide engineering and business decisions"
+    },
+    {
+      "id": "h_learn_how_to_learn",
+      "nameAr": "تعلم كيف تتعلم واسأل لتفهم",
+      "nameEn": "Learn How to Learn & Ask to Understand",
+      "categoryId": "cat_learning",
+      "target": 15,
+      "frequency": "custom",
+      "descriptionAr": "تطبيق الاسترجاع النشط والممارسة المتعمدة والأسئلة التقنية المنظمة لإتقان المفاهيم بسرعة",
+      "descriptionEn": "Apply active recall, deliberate practice, and structured technical questioning to master concepts faster"
+    },
+    {
+      "id": "h_learn_english",
+      "nameAr": "تعلم اللغة الإنجليزية (خطة المهارات الأربع)",
+      "nameEn": "Learn English (Reading, Listening, Writing, Speaking Full Plan)",
+      "categoryId": "cat_learning",
+      "target": 26,
+      "frequency": "daily",
+      "descriptionAr": "تنفيذ روتين يومي للمهارات الأربع (قراءة، استماع، كتابة، تحدث) للتواصل التقني والمقابلات",
+      "descriptionEn": "Execute a daily 4-skill English routine tailored to technical communication and interviews"
+    },
+    {
+      "id": "h_study_programming_advice",
+      "nameAr": "دراسة منصة Programming Advice",
+      "nameEn": "Platform Study — Programming Advice",
+      "categoryId": "cat_learning",
+      "target": 20,
+      "frequency": "daily",
+      "descriptionAr": "متابعة مسارات أساسيات الهندسة البرمجية وحل المشكلات على منصة Programming Advice",
+      "descriptionEn": "Follow structured engineering fundamentals and problem-solving tracks on Programming Advice"
+    },
+    {
+      "id": "h_study_freecodecamp",
+      "nameAr": "دراسة منصة freeCodeCamp",
+      "nameEn": "Platform Study — freeCodeCamp",
+      "categoryId": "cat_learning",
+      "target": 16,
+      "frequency": "custom",
+      "descriptionAr": "إكمال وحدات عملية مستهدفة في البرمجة والباك إند والويب على freeCodeCamp",
+      "descriptionEn": "Complete targeted hands-on coding and backend/web modules on freeCodeCamp"
+    },
+    {
+      "id": "h_study_edx_python_ai",
+      "nameAr": "دراسة منصة edX لبايثون والذكاء الاصطناعي",
+      "nameEn": "Platform Study — edX for Python & AI",
+      "categoryId": "cat_learning",
+      "target": 16,
+      "frequency": "custom",
+      "descriptionAr": "إكمال دورات بايثون والذكاء الاصطناعي على edX لتقوية أسس هندسة الذكاء الاصطناعي",
+      "descriptionEn": "Complete Python and AI coursework on edX to strengthen AI-engineering foundations"
+    },
+    {
+      "id": "h_linkedin_market_research",
+      "nameAr": "بحث سوق العمل ومتطلبات LinkedIn",
+      "nameEn": "LinkedIn Market & Requirements Research",
+      "categoryId": "cat_learning",
+      "target": 8,
+      "frequency": "weekly",
+      "descriptionAr": "البحث في وظائف LinkedIn لتتبع المهارات والتقنيات والمتطلبات الفعلية التي تطلبها الشركات",
+      "descriptionEn": "Search LinkedIn job postings to track the exact skills, stacks, and requirements companies are hiring for"
+    }
+  ],
   "records": {}
 }
